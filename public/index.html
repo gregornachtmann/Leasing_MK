@@ -1,0 +1,2082 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Leasing_MK" />
+  <title>Leasing_MK – E-Auto-Leasing Mehrkosten-Vergleich</title>
+  <script>
+    (function () {
+      try {
+        const saved = localStorage.getItem('leasing_mk_theme');
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (saved === 'dark' || (!saved && prefersDark)) {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (_) {}
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --card: #ffffff;
+      --secondary: #f1f5f9;
+      --border: #e2e8f0;
+      --card-border: #eef2f6;
+      --foreground: #0f172a;
+      --muted-foreground: #64748b;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --link: #2563eb;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-1: #2563eb;
+      --chart-2: #0ea5e9;
+      --chart-3: #8b5cf6;
+      --chart-4: #f59e0b;
+      --chart-5: #64748b;
+    }
+
+    html.dark {
+      --background: #0b1120;
+      --card: #131c2e;
+      --secondary: #1e293b;
+      --border: #2b3952;
+      --card-border: #212e45;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --link: #60a5fa;
+      --success: #4ade80;
+      --warning: #fbbf24;
+      --error: #f87171;
+      --chart-1: #3b82f6;
+      --chart-2: #38bdf8;
+      --chart-3: #a78bfa;
+      --chart-4: #fbbf24;
+      --chart-5: #94a3b8;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Prevent iOS Safari zoom on input focus */
+    @media (max-width: 640px) {
+      input[type="number"],
+      input[type="text"],
+      select {
+        font-size: 16px !important;
+      }
+    }
+
+    /* Larger touch thumbs for sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--secondary);
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2px solid var(--card);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2px solid var(--card);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
+
+    /* Mobile view shell (simulated on desktop when user toggles "Mobil") */
+    body.is-mobile-view #appShell {
+      max-width: 430px;
+      margin: 0 auto;
+      padding-bottom: 5.5rem;
+    }
+    body.is-mobile-view.is-desktop-screen #appShell {
+      margin-top: 12px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      background: var(--background);
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.18);
+      padding-left: 12px;
+      padding-right: 12px;
+      padding-top: 12px;
+    }
+    body.is-mobile-view #kpiDesktopGrid {
+      display: none !important;
+    }
+    body.is-mobile-view #mobileStickyKpi {
+      display: block !important;
+    }
+    body.is-mobile-view #mobileBottomNav {
+      display: flex !important;
+    }
+    body.is-mobile-view #mobileViewHint {
+      display: block !important;
+    }
+    body.is-mobile-view #desktopControlsWrapper {
+      display: grid !important;
+      grid-template-columns: 1fr !important;
+    }
+    body.is-mobile-view #cardsGrid {
+      grid-template-columns: 1fr !important;
+    }
+    body.is-mobile-view #detailSection {
+      grid-template-columns: 1fr !important;
+    }
+    body.is-mobile-view .mobile-span-1 {
+      grid-column: span 1 / span 1 !important;
+    }
+    body.is-mobile-view #headerInner {
+      flex-direction: column !important;
+      align-items: stretch !important;
+    }
+    body.is-mobile-view #headerActions {
+      width: 100%;
+    }
+    body.is-mobile-view #btnLiveRefresh {
+      flex: 1 1 auto;
+      justify-content: center;
+    }
+    body.is-mobile-view .mobile-hidden-tab {
+      display: none !important;
+    }
+    body.is-mobile-view #mobileAllModeBar {
+      display: flex !important;
+    }
+    body.is-mobile-view #detailTableWrap {
+      display: none;
+    }
+    body.is-mobile-view #detailMobileCards {
+      display: block;
+    }
+
+    /* Desktop mode tweaks */
+    body:not(.is-mobile-view) #mobileStickyKpi,
+    body:not(.is-mobile-view) #mobileBottomNav,
+    body:not(.is-mobile-view) #mobileViewHint,
+    body:not(.is-mobile-view) #mobileAllModeBar,
+    body:not(.is-mobile-view) #detailMobileCards {
+      display: none !important;
+    }
+    body:not(.is-mobile-view) #desktopControlsWrapper {
+      display: grid !important;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased">
+  <div id="appShell" class="max-w-7xl mx-auto p-3 sm:p-6 space-y-4 sm:space-y-5">
+
+    <!-- Header -->
+    <header id="headerInner" class="flex flex-col lg:flex-row lg:items-end justify-between gap-3 pb-3 sm:pb-4 border-b border-[var(--border)]">
+      <div class="space-y-1.5 min-w-0">
+        <div class="flex flex-wrap items-center gap-2 text-xs text-[var(--muted-foreground)]">
+          <span id="liveTimestampBadge" class="px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--foreground)] font-medium">Live-Stand: 30.12.2026</span>
+          <span>12623 Berlin-Mahlsdorf</span>
+          <span>•</span>
+          <span>Privatleasing 0 € Anz.</span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-[var(--foreground)]">
+          Leasing_MK – E-Auto Mehrkosten
+        </h1>
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+          Kia Ceed JD 1.6 GDI (abbezahlt, 185 tkm, 80 % Autobahn) vs. 7 voll ausgestattete E-SUVs (Sitzbelüftung, Lenkradheizung, 360°-Kamera, CarPlay/Android Auto, ≥ 400 km WLTP)
+        </p>
+      </div>
+
+      <div id="headerActions" class="flex flex-wrap items-center gap-2 shrink-0">
+        <!-- Ansichts-Umschalter: Auto | Mobil | Desktop -->
+        <div class="inline-flex items-center p-0.5 rounded-lg border border-[var(--border)] bg-[var(--card)]" role="group" aria-label="Ansicht umschalten">
+          <button type="button" data-view="auto" class="view-btn px-2.5 py-1.5 text-xs font-medium rounded-md cursor-pointer transition min-h-[34px]">Auto</button>
+          <button type="button" data-view="mobile" class="view-btn px-2.5 py-1.5 text-xs font-medium rounded-md cursor-pointer transition min-h-[34px]">📱 Mobil</button>
+          <button type="button" data-view="desktop" class="view-btn px-2.5 py-1.5 text-xs font-medium rounded-md cursor-pointer transition min-h-[34px]">🖥️ Desktop</button>
+        </div>
+
+        <!-- Theme Toggle -->
+        <button id="btnThemeToggle" type="button" title="Hell/Dunkel umschalten" aria-label="Hell/Dunkel umschalten" class="px-2.5 py-1.5 text-sm rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] text-[var(--foreground)] transition cursor-pointer min-h-[38px]">
+          <span id="iconTheme">🌙</span>
+        </button>
+
+        <!-- Live Refresh Button -->
+        <button id="btnLiveRefresh" type="button" class="inline-flex items-center gap-2 px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer min-h-[38px]">
+          <svg id="iconRefresh" class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+          <span id="lblLiveRefresh">Live-Angebote aktualisieren</span>
+        </button>
+
+        <button id="btnResetAll" type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] text-[var(--foreground)] transition cursor-pointer min-h-[38px]">
+          Reset
+        </button>
+      </div>
+    </header>
+
+    <div id="mobileViewHint" class="hidden text-xs px-3 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--muted-foreground)] text-center">
+      📱 Mobilansicht aktiv · oben auf „🖥️ Desktop“ für Vollansicht wechseln
+    </div>
+
+    <!-- Live Refresh Status Banner -->
+    <div id="liveRefreshBanner" class="hidden rounded-xl border border-[var(--border)] bg-[var(--card)] p-3 sm:px-4 sm:py-3 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2.5" role="status" aria-live="polite">
+      <div id="liveRefreshMsg" class="space-y-1 text-[var(--foreground)] min-w-0"></div>
+      <div class="flex items-center gap-2 shrink-0">
+        <a id="liveRefreshFallbackLink" href="http://127.0.0.1:8788/?autorun=1" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">
+          ↗ Live-Suche im Browser starten
+        </a>
+        <button id="btnCloseBanner" type="button" class="px-2.5 py-1.5 text-xs rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-[var(--muted-foreground)] cursor-pointer">
+          OK
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Sticky Compact KPI Bar -->
+    <div id="mobileStickyKpi" class="hidden sticky top-0 z-30 -mx-1 px-1 py-1.5 bg-[var(--background)]/95 backdrop-blur border-b border-[var(--border)]">
+      <div class="grid grid-cols-3 gap-1.5">
+        <div class="rounded-lg bg-[var(--card)] border border-[var(--border)] px-2 py-1.5 text-center min-w-0">
+          <div class="text-xs text-[var(--muted-foreground)] truncate">Kia IST</div>
+          <div id="mKpiKia" class="text-sm font-bold tabular-nums text-[var(--foreground)]">348 €</div>
+        </div>
+        <div class="rounded-lg bg-[var(--card)] border border-[var(--border)] px-2 py-1.5 text-center min-w-0">
+          <div class="text-xs text-[var(--muted-foreground)] truncate" id="mKpiEvLabel">E-SUV</div>
+          <div id="mKpiEv" class="text-sm font-bold tabular-nums text-[var(--foreground)]">648 €</div>
+        </div>
+        <div id="mKpiDiffBox" class="rounded-lg bg-[var(--card)] border-2 border-[var(--success)] px-2 py-1.5 text-center min-w-0">
+          <div class="text-xs text-[var(--muted-foreground)] truncate">Mehrkosten</div>
+          <div id="mKpiDiff" class="text-sm font-bold tabular-nums text-[var(--success)]">+300 €</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Desktop KPI Bar -->
+    <section id="kpiDesktopGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-3" aria-label="Kennzahlen im Überblick">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 sm:p-4 min-w-0">
+        <div class="text-xs text-[var(--muted-foreground)] mb-1">Kia Ceed IST / Monat</div>
+        <div id="kpiKiaTotal" class="text-xl sm:text-2xl font-bold tabular-nums text-[var(--foreground)]">348 €</div>
+        <div id="kpiKiaSub" class="text-xs text-[var(--muted-foreground)] mt-1 truncate">davon 253 € Benzin E5</div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 sm:p-4 min-w-0">
+        <div class="text-xs text-[var(--muted-foreground)] mb-1 truncate" id="kpiEvName">E-SUV All-in / Monat</div>
+        <div id="kpiEvTotal" class="text-xl sm:text-2xl font-bold tabular-nums text-[var(--foreground)]">648 €</div>
+        <div id="kpiEvSub" class="text-xs text-[var(--muted-foreground)] mt-1 truncate">Rate 369 € + Nebenkosten</div>
+      </div>
+
+      <div id="kpiDiffCard" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 sm:p-4 min-w-0">
+        <div class="text-xs text-[var(--muted-foreground)] mb-1">Reale Mehrkosten / Monat</div>
+        <div id="kpiDiffTotal" class="text-xl sm:text-2xl font-bold tabular-nums text-[var(--foreground)]">+300 €</div>
+        <div id="kpiDiffBadge" class="text-xs font-medium mt-1 truncate">100 € unter 400-€-Limit</div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 sm:p-4 min-w-0">
+        <div class="text-xs text-[var(--muted-foreground)] mb-1">„Tank“-Ersparnis / Monat</div>
+        <div id="kpiFuelSaving" class="text-xl sm:text-2xl font-bold tabular-nums text-[var(--success)]">−128 €</div>
+        <div id="kpiFuelSub" class="text-xs text-[var(--muted-foreground)] mt-1 truncate">Strom 125 € statt E5 253 €</div>
+      </div>
+    </section>
+
+    <!-- Mobile toggle bar for "show all stacked" -->
+    <div id="mobileAllModeBar" class="hidden items-center justify-between px-3 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs">
+      <span class="text-[var(--muted-foreground)]">Ansicht: <strong id="mActiveTabTitle" class="text-[var(--foreground)]">Modelle</strong></span>
+      <button id="btnMobileShowAll" type="button" class="text-[var(--link)] font-medium cursor-pointer">Alle untereinander</button>
+    </div>
+
+    <!-- Section: Parameters (Controls) -->
+    <section id="secParams" data-tab="params" class="space-y-4" aria-label="Parameter einstellen">
+      <div id="desktopControlsWrapper" class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+        <!-- Left: Kia Ceed IST & Fahrprofil -->
+        <div class="lg:col-span-6 mobile-span-1 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-[var(--card-border)]">
+            <h2 class="text-sm font-semibold text-[var(--foreground)] flex items-center gap-2">
+              <span class="inline-block w-2.5 h-2.5 rounded-full bg-[var(--chart-1)]"></span>
+              1. Kia Ceed JD (IST) &amp; Fahrprofil
+            </h2>
+            <span class="text-xs text-[var(--muted-foreground)] tabular-nums" id="kiaMiniSum">348,10 €/Mon.</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Leasingvertrag km-Paket -->
+            <div class="sm:col-span-2 space-y-2 pb-2 border-b border-[var(--card-border)]">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span class="text-[var(--muted-foreground)]">Leasingvertrag km-Paket (Rate &amp; Vers.)</span>
+                <span id="valContractKm" class="font-mono font-semibold tabular-nums">20.000 km/Jahr</span>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button type="button" data-contractkm="15000" class="contractkm-btn px-2 py-2 text-xs rounded-lg border border-[var(--border)] cursor-pointer transition min-h-[40px]">15.000 km</button>
+                <button type="button" data-contractkm="20000" class="contractkm-btn px-2 py-2 text-xs font-medium rounded-lg border border-[var(--border)] cursor-pointer transition min-h-[40px]">20.000 (Fix)</button>
+                <button type="button" data-contractkm="25000" class="contractkm-btn px-2 py-2 text-xs rounded-lg border border-[var(--border)] cursor-pointer transition min-h-[40px]">25.000 km</button>
+              </div>
+            </div>
+
+            <!-- Reale Fahrleistung -->
+            <div class="sm:col-span-2 space-y-2">
+              <div class="flex justify-between text-xs gap-2">
+                <label for="inRealKm" class="text-[var(--muted-foreground)]">Reale Fahrleistung / Jahr</label>
+                <span id="valRealKm" class="font-mono font-semibold tabular-nums shrink-0">19.660 km/Jahr</span>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                <button type="button" data-realkm="19660" class="realkm-preset px-2 py-1.5 text-xs rounded-lg border border-[var(--border)] cursor-pointer transition text-left leading-tight min-h-[44px]">
+                  <div class="font-medium">Tacho ab 07/25</div>
+                  <div class="opacity-80 tabular-nums">19.660 km</div>
+                </button>
+                <button type="button" data-realkm="18670" class="realkm-preset px-2 py-1.5 text-xs rounded-lg border border-[var(--border)] cursor-pointer transition text-left leading-tight min-h-[44px]">
+                  <div class="font-medium">Ø '25/'26</div>
+                  <div class="opacity-80 tabular-nums">18.670 km</div>
+                </button>
+                <button type="button" data-realkm="17756" class="realkm-preset px-2 py-1.5 text-xs rounded-lg border border-[var(--border)] cursor-pointer transition text-left leading-tight min-h-[44px]">
+                  <div class="font-medium">Wert 2025</div>
+                  <div class="opacity-80 tabular-nums">17.756 km</div>
+                </button>
+                <button type="button" data-realkm="14940" class="realkm-preset px-2 py-1.5 text-xs rounded-lg border border-[var(--border)] cursor-pointer transition text-left leading-tight min-h-[44px]">
+                  <div class="font-medium">Ø '21–'26 (o. '24)</div>
+                  <div class="opacity-80 tabular-nums">14.940 km</div>
+                </button>
+              </div>
+              <input id="inRealKm" type="range" min="10000" max="30000" step="50" value="19660" class="w-full" />
+              <div id="valKmUtilization" class="text-xs text-[var(--success)] tabular-nums">
+                Vertragsauslastung: 98,3 % von 20.000 km/J. (340 km/Jahr Puffer)
+              </div>
+            </div>
+
+            <!-- Benzinpreis -->
+            <div class="space-y-2">
+              <div class="flex justify-between text-xs">
+                <label for="inFuelPrice" class="text-[var(--muted-foreground)]">Benzinpreis E5</label>
+                <span id="valFuelPrice" class="font-mono font-semibold tabular-nums">2,10 €/l</span>
+              </div>
+              <div class="flex gap-1.5">
+                <button type="button" data-fuel="2.10" class="fuel-preset flex-1 px-2 py-1.5 text-xs rounded-lg border border-[var(--border)] cursor-pointer transition min-h-[38px]">Jan. '27 (2,10 €)</button>
+                <button type="button" data-fuel="1.80" class="fuel-preset flex-1 px-2 py-1.5 text-xs rounded-lg border border-[var(--border)] cursor-pointer transition min-h-[38px]">Dez. '26 (1,80 €)</button>
+              </div>
+              <input id="inFuelPrice" type="range" min="1.65" max="2.50" step="0.01" value="2.10" class="w-full" />
+            </div>
+
+            <!-- Verbrauch -->
+            <div class="space-y-2">
+              <div class="flex justify-between text-xs">
+                <label for="inKiaCons" class="text-[var(--muted-foreground)]">Verbrauch Kia (E5)</label>
+                <span id="valKiaCons" class="font-mono font-semibold tabular-nums">7,35 l/100 km</span>
+              </div>
+              <input id="inKiaCons" type="range" min="6.0" max="9.5" step="0.05" value="7.35" class="w-full mt-2" />
+              <div class="flex justify-between text-xs text-[var(--muted-foreground)]">
+                <span>6,0 l</span>
+                <span>7,2–7,5 angegeben</span>
+                <span>9,5 l</span>
+              </div>
+            </div>
+
+            <!-- Fixkosten -->
+            <div class="space-y-1">
+              <label for="inKiaIns" class="text-xs text-[var(--muted-foreground)] block">Versicherung Kia (HP/TK, SF 7)</label>
+              <div class="flex items-center gap-1.5">
+                <input id="inKiaIns" type="number" min="15" max="150" step="1" value="42" class="w-full px-2.5 py-2 text-sm rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] tabular-nums" />
+                <span class="text-xs text-[var(--muted-foreground)] shrink-0">€/Mon.</span>
+              </div>
+            </div>
+
+            <div class="space-y-1">
+              <label for="inKiaTax" class="text-xs text-[var(--muted-foreground)] block">Kfz-Steuer Kia</label>
+              <div class="flex items-center gap-1.5">
+                <input id="inKiaTax" type="number" min="40" max="300" step="5" value="100" class="w-full px-2.5 py-2 text-sm rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] tabular-nums" />
+                <span class="text-xs text-[var(--muted-foreground)] shrink-0">€/Jahr</span>
+              </div>
+            </div>
+
+            <div class="space-y-1">
+              <label for="inKiaMaint" class="text-xs text-[var(--muted-foreground)] block">Wartung &amp; TÜV bisher</label>
+              <div class="flex items-center gap-1.5">
+                <input id="inKiaMaint" type="number" min="100" max="1500" step="25" value="350" class="w-full px-2.5 py-2 text-sm rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] tabular-nums" />
+                <span class="text-xs text-[var(--muted-foreground)] shrink-0">€/Jahr</span>
+              </div>
+            </div>
+
+            <div class="space-y-1">
+              <label for="inKiaTires" class="text-xs text-[var(--muted-foreground)] block">Allwetterreifen Kia (Basis 20 tkm)</label>
+              <div class="flex items-center gap-1.5">
+                <input id="inKiaTires" type="number" min="0" max="60" step="1" value="16" class="w-full px-2.5 py-2 text-sm rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] tabular-nums" />
+                <span class="text-xs text-[var(--muted-foreground)] shrink-0">€/Mon.</span>
+              </div>
+            </div>
+
+            <!-- Reparaturrisiko -->
+            <div class="sm:col-span-2 pt-2 border-t border-[var(--card-border)] space-y-2">
+              <div class="flex flex-wrap justify-between items-center gap-1 text-xs">
+                <label for="inKiaRisk" class="text-[var(--foreground)] font-medium">Drohendes Reparaturrisiko Kia (185 tkm)</label>
+                <span id="valKiaRisk" class="font-mono font-semibold tabular-nums text-[var(--warning)]">0 €/Jahr (0 €/Mon.)</span>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button type="button" data-risk="0" class="risk-preset px-2 py-1.5 text-xs rounded-lg border border-[var(--border)] cursor-pointer transition min-h-[38px]">0 € (IST)</button>
+                <button type="button" data-risk="900" class="risk-preset px-2 py-1.5 text-xs rounded-lg border border-[var(--border)] cursor-pointer transition min-h-[38px]">900 €/J.</button>
+                <button type="button" data-risk="1500" class="risk-preset px-2 py-1.5 text-xs rounded-lg border border-[var(--border)] cursor-pointer transition min-h-[38px]">1.500 €/J.</button>
+              </div>
+              <input id="inKiaRisk" type="range" min="0" max="2400" step="50" value="0" class="w-full" />
+            </div>
+
+            <div class="sm:col-span-2">
+              <label class="flex items-start gap-2.5 text-xs text-[var(--muted-foreground)] cursor-pointer">
+                <input id="inSaveAdac" type="checkbox" class="mt-0.5 w-4 h-4 accent-[var(--primary)] cursor-pointer shrink-0" />
+                <span>ADAC-Beitrag (49 €/Jahr = 4,08 €/Mon.) beim E-Neuwagen dank Mobilitätsgarantie einsparen</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Leasing- & Berliner Lade-Setup -->
+        <div class="lg:col-span-6 mobile-span-1 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-[var(--card-border)]">
+            <h2 class="text-sm font-semibold text-[var(--foreground)] flex items-center gap-2">
+              <span class="inline-block w-2.5 h-2.5 rounded-full bg-[var(--chart-2)]"></span>
+              2. Leasing- &amp; Lade-Setup (Mahlsdorf)
+            </h2>
+            <span class="text-xs text-[var(--muted-foreground)] tabular-nums" id="chargeSummaryBadge">0,37 €/kWh + 5,99 €</span>
+          </div>
+
+          <div class="space-y-4">
+            <!-- Laufzeit + Budget -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="space-y-1.5">
+                <span class="text-xs text-[var(--muted-foreground)] block">Leasing-Laufzeit (0 € Anzahlung)</span>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <button type="button" data-term="48" class="term-btn px-2.5 py-2 text-xs font-medium rounded-lg border border-[var(--border)] cursor-pointer transition min-h-[40px]">48 Monate</button>
+                  <button type="button" data-term="36" class="term-btn px-2.5 py-2 text-xs font-medium rounded-lg border border-[var(--border)] cursor-pointer transition min-h-[40px]">36 Monate</button>
+                </div>
+              </div>
+              <div class="space-y-1.5">
+                <label for="inBudget" class="text-xs text-[var(--muted-foreground)] block">Deine Mehrkosten-Obergrenze</label>
+                <div class="flex items-center gap-1.5">
+                  <input id="inBudget" type="number" min="150" max="800" step="25" value="400" class="w-full px-2.5 py-2 text-sm rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] tabular-nums" />
+                  <span class="text-xs text-[var(--muted-foreground)] shrink-0">€/Mon.</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Ladeprofile -->
+            <div class="space-y-1.5">
+              <span class="text-xs text-[var(--muted-foreground)] block">Öffentliches Ladeprofil Berlin (ab Jan. 2027)</span>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                <button type="button" data-charge="clever" class="charge-btn text-left px-3 py-2 text-xs rounded-lg border border-[var(--border)] cursor-pointer transition min-h-[48px]">
+                  <div class="font-medium">Mahlsdorf Clever-Mix</div>
+                  <div class="opacity-80">Shell e-Deal + Lidl Plus · 0,37 €/kWh + 5,99 €</div>
+                </button>
+                <button type="button" data-charge="shell" class="charge-btn text-left px-3 py-2 text-xs rounded-lg border border-[var(--border)] cursor-pointer transition min-h-[48px]">
+                  <div class="font-medium">80 % Shell-Laterne (e-Deal)</div>
+                  <div class="opacity-80">Vor der Tür · 0,40 €/kWh + 5,99 €</div>
+                </button>
+                <button type="button" data-charge="noabo" class="charge-btn text-left px-3 py-2 text-xs rounded-lg border border-[var(--border)] cursor-pointer transition min-h-[48px]">
+                  <div class="font-medium">Ohne Abo (Ad-hoc + Lidl)</div>
+                  <div class="opacity-80">Flexibel · 0,44 €/kWh + 0 € Grundgeb.</div>
+                </button>
+                <button type="button" data-charge="lidl" class="charge-btn text-left px-3 py-2 text-xs rounded-lg border border-[var(--border)] cursor-pointer transition min-h-[48px]">
+                  <div class="font-medium">Maximal Lidl Plus</div>
+                  <div class="opacity-80">AC 0,27 € / DC 0,42 € · 0,34 €/kWh + 0 €</div>
+                </button>
+              </div>
+            </div>
+
+            <!-- Feineinstellung kWh + Abo -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="space-y-1.5">
+                <div class="flex justify-between text-xs">
+                  <label for="inKwhPrice" class="text-[var(--muted-foreground)]">Mischpreis / kWh</label>
+                  <span id="valKwhPrice" class="font-mono font-semibold tabular-nums">0,37 €/kWh</span>
+                </div>
+                <input id="inKwhPrice" type="range" min="0.25" max="0.65" step="0.01" value="0.37" class="w-full" />
+              </div>
+              <div class="space-y-1.5">
+                <div class="flex justify-between text-xs">
+                  <label for="inChargeFee" class="text-[var(--muted-foreground)]">Lade-Abo / Monat</label>
+                  <span id="valChargeFee" class="font-mono font-semibold tabular-nums">5,99 €</span>
+                </div>
+                <input id="inChargeFee" type="range" min="0" max="18" step="0.01" value="5.99" class="w-full" />
+              </div>
+            </div>
+
+            <!-- Autobahn-Fahrstil -->
+            <div class="space-y-1.5">
+              <span class="text-xs text-[var(--muted-foreground)] block">Autobahn-Fahrstil (80 % Pendelstrecke)</span>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button type="button" data-style="0.90" class="style-btn px-2 py-2 text-xs rounded-lg border border-[var(--border)] cursor-pointer transition min-h-[40px]">110 (−10 %)</button>
+                <button type="button" data-style="1.00" class="style-btn px-2 py-2 text-xs rounded-lg border border-[var(--border)] cursor-pointer transition min-h-[40px]">120–125</button>
+                <button type="button" data-style="1.12" class="style-btn px-2 py-2 text-xs rounded-lg border border-[var(--border)] cursor-pointer transition min-h-[40px]">130+ (+12 %)</button>
+              </div>
+            </div>
+
+            <!-- THG & Rückgabepuffer -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <div class="space-y-1.5">
+                <div class="flex justify-between text-xs">
+                  <label for="inThg" class="text-[var(--muted-foreground)]">THG-Quote 2027</label>
+                  <span id="valThg" class="font-mono font-semibold tabular-nums">160 €/J.</span>
+                </div>
+                <input id="inThg" type="range" min="0" max="250" step="10" value="160" class="w-full" />
+              </div>
+              <div class="space-y-1.5">
+                <div class="flex justify-between text-xs">
+                  <label for="inReturnBuf" class="text-[var(--muted-foreground)]">Rückgabepuffer (Berlin)</label>
+                  <span id="valReturnBuf" class="font-mono font-semibold tabular-nums">12 €/Mon.</span>
+                </div>
+                <input id="inReturnBuf" type="range" min="0" max="30" step="1" value="12" class="w-full" />
+              </div>
+            </div>
+
+            <!-- BAFA E-Auto-Förderung -->
+            <div class="pt-2 border-t border-[var(--card-border)] space-y-1.5">
+              <div class="flex flex-wrap justify-between items-center gap-1 text-xs">
+                <span class="text-[var(--foreground)] font-medium">E-Auto-Förderung 2026/2027 (BAFA)</span>
+                <span id="valBafaEffect" class="font-mono tabular-nums text-[var(--success)]">0 €/Mon.</span>
+              </div>
+              <div class="grid grid-cols-4 gap-1.5">
+                <button type="button" data-bafa="0" class="bafa-btn px-2 py-2 text-xs rounded-lg border border-[var(--border)] cursor-pointer transition min-h-[38px]">0 €</button>
+                <button type="button" data-bafa="3000" class="bafa-btn px-2 py-2 text-xs rounded-lg border border-[var(--border)] cursor-pointer transition min-h-[38px]">3.000 €</button>
+                <button type="button" data-bafa="4500" class="bafa-btn px-2 py-2 text-xs rounded-lg border border-[var(--border)] cursor-pointer transition min-h-[38px]">4.500 €</button>
+                <button type="button" data-bafa="6000" class="bafa-btn px-2 py-2 text-xs rounded-lg border border-[var(--border)] cursor-pointer transition min-h-[38px]">6.000 €</button>
+              </div>
+              <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+                Nur für echte <strong>Neuwagen</strong> (keine Tageszulassung) ab 36 Mon. Haltedauer – auch China-Marken – bei zvE ≤ 80.000 € (+5.000 € je Kind).
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section: Models Ranking -->
+    <section id="secModels" data-tab="models" class="space-y-3" aria-label="Alle E-SUV Angebote im Vergleich">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-semibold text-[var(--foreground)]">3. E-SUV-Angebote wählen &amp; vergleichen</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Alle 7 Modelle erfüllen: SUV, ≥ 400 km WLTP, Sitzheizung, Sitzbelüftung, Lenkradheizung, CarPlay/Android Auto &amp; 360°-Kamera.</p>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span class="text-xs text-[var(--muted-foreground)]">Sortierung:</span>
+          <select id="inSort" class="px-2.5 py-2 text-xs rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer">
+            <option value="diff">Niedrigste Mehrkosten</option>
+            <option value="rate">Niedrigste Leasingrate</option>
+            <option value="range">Höchste Winter-Reichweite</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="cardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+    </section>
+
+    <!-- Section: Detail Comparison & Live Deals -->
+    <section id="detailSection" class="grid grid-cols-1 lg:grid-cols-12 gap-4" aria-label="Detail-Gegenüberstellung">
+
+      <!-- Left: Visual stacked comparison + breakdown table / mobile cards -->
+      <div id="secCompare" data-tab="compare" class="lg:col-span-7 mobile-span-1 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-5 min-w-0">
+        <div class="flex flex-wrap items-start justify-between gap-2 pb-3 border-b border-[var(--card-border)]">
+          <div class="min-w-0">
+            <div class="text-xs text-[var(--muted-foreground)]">Detail-Vergleich (<span id="detailTermLabel">48 Monate</span>, <span id="detailKmLabel">Vertrag 20 tkm / Real 19.660 km/J.</span>)</div>
+            <h2 id="detailTitle" class="text-lg font-bold text-[var(--foreground)]">Kia Ceed JD vs. Leapmotor B10 Design</h2>
+          </div>
+          <span id="detailStatusPill" class="px-2.5 py-1 text-xs font-semibold rounded-full bg-[var(--secondary)] text-[var(--foreground)] shrink-0">Im Budget</span>
+        </div>
+
+        <!-- Stacked horizontal bar chart -->
+        <div class="space-y-4">
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs">
+              <span class="font-medium text-[var(--foreground)]">Kia Ceed JD 1.6 GDI (IST)</span>
+              <span id="barKiaLabel" class="font-mono font-semibold tabular-nums">348,10 €/Mon.</span>
+            </div>
+            <div class="w-full h-7 rounded-lg bg-[var(--secondary)] overflow-hidden flex" id="barKiaContainer"></div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs">
+              <span class="font-medium text-[var(--foreground)]" id="barEvName">Leapmotor B10 Design (All-in)</span>
+              <span id="barEvLabel" class="font-mono font-semibold tabular-nums">648,10 €/Mon.</span>
+            </div>
+            <div class="w-full h-7 rounded-lg bg-[var(--secondary)] overflow-hidden flex" id="barEvContainer"></div>
+            <div class="flex flex-wrap justify-between gap-1 text-xs text-[var(--muted-foreground)]" id="barOffsetHint"></div>
+          </div>
+
+          <div class="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-[var(--muted-foreground)] pt-1">
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[var(--chart-1)]"></span>Leasing + Überf.</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[var(--chart-2)]"></span>Benzin / Strom</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[var(--chart-3)]"></span>Versicherung</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[var(--chart-4)]"></span>Wartung &amp; Reifen</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[var(--chart-5)]"></span>Steuer / Puffer</span>
+          </div>
+        </div>
+
+        <!-- Desktop Table -->
+        <div id="detailTableWrap" class="overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
+          <table class="w-full text-xs sm:text-sm border-collapse min-w-[440px]">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)] text-left">
+                <th class="py-2 pr-2 font-medium">Kostenposition / Monat</th>
+                <th class="py-2 px-2 font-medium text-right">Kia Ceed</th>
+                <th class="py-2 px-2 font-medium text-right" id="tblEvHeader">E-SUV</th>
+                <th class="py-2 pl-2 font-medium text-right">Differenz</th>
+              </tr>
+            </thead>
+            <tbody id="detailTableBody" class="divide-y divide-[var(--card-border)] tabular-nums"></tbody>
+            <tfoot>
+              <tr class="border-t-2 border-[var(--border)] font-bold text-[var(--foreground)] tabular-nums">
+                <td class="py-2.5 pr-2">Gesamtkosten pro Monat</td>
+                <td id="tblKiaSum" class="py-2.5 px-2 text-right">348,10 €</td>
+                <td id="tblEvSum" class="py-2.5 px-2 text-right">648,10 €</td>
+                <td id="tblDiffSum" class="py-2.5 pl-2 text-right">+300,00 €</td>
+              </tr>
+              <tr class="text-xs text-[var(--muted-foreground)] tabular-nums">
+                <td class="pt-1 pr-2">Gesamtkosten Laufzeit (<span id="tblTotalTermLabel">48 Mon.</span>)</td>
+                <td id="tblKiaTerm" class="pt-1 px-2 text-right">16.709 €</td>
+                <td id="tblEvTerm" class="pt-1 px-2 text-right">31.109 €</td>
+                <td id="tblDiffTerm" class="pt-1 pl-2 text-right font-semibold">+14.400 €</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <!-- Mobile Card List (no horizontal scrolling needed) -->
+        <div id="detailMobileCards" class="hidden space-y-2">
+          <div id="detailMobileBody" class="space-y-1.5"></div>
+          <div class="p-3 rounded-lg bg-[var(--secondary)] border border-[var(--border)] space-y-1 tabular-nums">
+            <div class="flex justify-between text-sm font-bold">
+              <span>Gesamt / Monat</span>
+              <span id="mTblDiffSum">+300,00 €</span>
+            </div>
+            <div class="flex justify-between text-xs text-[var(--muted-foreground)]">
+              <span id="mTblKiaEv">Kia 348 € · E-SUV 648 €</span>
+              <span id="mTblTermDiff">Laufzeit +14.400 €</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Fine-tuning selected car + Live Deals & Checklist -->
+      <div id="secDeals" data-tab="deals" class="lg:col-span-5 mobile-span-1 space-y-4 min-w-0">
+
+        <!-- Specs, Practice Check & Direct Links -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3.5">
+          <div class="flex items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+            <h3 class="text-sm font-semibold text-[var(--foreground)]">Live-Angebote &amp; Praxis-Check</h3>
+            <span id="specOrigin" class="text-xs text-[var(--muted-foreground)]">China</span>
+          </div>
+
+          <div id="bafaCarWarning" class="hidden text-xs p-2.5 rounded-lg border border-[var(--warning)] text-[var(--foreground)] bg-[var(--secondary)]"></div>
+
+          <div class="grid grid-cols-2 gap-2.5 text-xs">
+            <div class="p-2.5 rounded-lg bg-[var(--secondary)]">
+              <div class="text-[var(--muted-foreground)]">WLTP / BLP</div>
+              <div id="specWltp" class="font-semibold tabular-nums mt-0.5">434 km · 33.900 €</div>
+            </div>
+            <div class="p-2.5 rounded-lg bg-[var(--secondary)]">
+              <div class="text-[var(--muted-foreground)]">Real 80 % BAB (S / W)</div>
+              <div id="specRealRange" class="font-semibold tabular-nums mt-0.5">345 / 265 km</div>
+            </div>
+            <div class="p-2.5 rounded-lg bg-[var(--secondary)]">
+              <div class="text-[var(--muted-foreground)]">Laden (bei 90 km/Tag)</div>
+              <div id="specChargeDays" class="font-semibold tabular-nums mt-0.5">alle ~2,3 Arbeitstage</div>
+            </div>
+            <div class="p-2.5 rounded-lg bg-[var(--secondary)]">
+              <div class="text-[var(--muted-foreground)]">Typklasse VK / Service</div>
+              <div id="specVkService" class="font-semibold tabular-nums mt-0.5">VK 22 · 12M / 20 tkm</div>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="text-xs font-medium text-[var(--foreground)]">Ausstattung &amp; Kleingedrucktes:</div>
+            <p id="specNote" class="text-xs leading-relaxed text-[var(--muted-foreground)]"></p>
+          </div>
+
+          <div id="specAnalyzedDealsWrap" class="space-y-2 pt-1">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs font-medium text-[var(--foreground)]">Gefundene Live-Angebote (direkt öffnen):</div>
+              <span id="specLiveStatus" class="text-xs text-[var(--muted-foreground)]"></span>
+            </div>
+            <div id="specAnalyzedDeals" class="space-y-2"></div>
+          </div>
+
+          <div class="space-y-1.5 pt-1">
+            <div class="text-xs font-medium text-[var(--foreground)]">Weitere Live-Inserate (geprüfte Modellseiten):</div>
+            <div id="specLinks" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+
+        <!-- Inline Fine-Tuning -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3.5">
+          <div class="flex items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+            <h3 class="text-sm font-semibold text-[var(--foreground)]">Konkretes Händlerangebot testen</h3>
+            <button id="btnResetSelectedCar" type="button" class="text-xs text-[var(--link)] hover:underline cursor-pointer">Richtwerte laden</button>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            Rate, Überführung oder Versicherung eines gefundenen Inserats direkt hier überschreiben:
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="sm:col-span-2">
+              <label for="edName" class="text-xs text-[var(--muted-foreground)] block mb-1">Modellbezeichnung</label>
+              <input id="edName" type="text" class="w-full px-2.5 py-2 text-sm rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]" />
+            </div>
+
+            <div>
+              <label for="edRate" class="text-xs text-[var(--muted-foreground)] block mb-1">Leasingrate (€/Mon.)</label>
+              <input id="edRate" type="number" min="0" max="1500" step="1" class="w-full px-2.5 py-2 text-sm rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] tabular-nums" />
+            </div>
+
+            <div>
+              <label for="edTransfer" class="text-xs text-[var(--muted-foreground)] block mb-1">Überführung + Zul. (€)</label>
+              <input id="edTransfer" type="number" min="0" max="4000" step="10" class="w-full px-2.5 py-2 text-sm rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] tabular-nums" />
+            </div>
+
+            <div>
+              <label for="edIns" class="text-xs text-[var(--muted-foreground)] block mb-1">Vollkasko + GAP (€/Mon.)</label>
+              <input id="edIns" type="number" min="20" max="350" step="1" class="w-full px-2.5 py-2 text-sm rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] tabular-nums" />
+            </div>
+
+            <div>
+              <label for="edCons" class="text-xs text-[var(--muted-foreground)] block mb-1">Verbrauch (kWh/100 km)</label>
+              <input id="edCons" type="number" min="12" max="32" step="0.1" class="w-full px-2.5 py-2 text-sm rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] tabular-nums" />
+            </div>
+
+            <div>
+              <label for="edMaint" class="text-xs text-[var(--muted-foreground)] block mb-1">Wartung + HU (€/Mon.)</label>
+              <input id="edMaint" type="number" min="0" max="100" step="1" class="w-full px-2.5 py-2 text-sm rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] tabular-nums" />
+            </div>
+
+            <div>
+              <label for="edTires" class="text-xs text-[var(--muted-foreground)] block mb-1">Allwetterreifen (€/Mon.)</label>
+              <input id="edTires" type="number" min="0" max="100" step="1" class="w-full px-2.5 py-2 text-sm rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] tabular-nums" />
+            </div>
+          </div>
+          <div id="customOverrideNotice" class="hidden text-xs px-2.5 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--foreground)]"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer Disclaimer -->
+    <footer class="pt-3 border-t border-[var(--border)] text-xs text-[var(--muted-foreground)] leading-relaxed flex flex-col sm:flex-row sm:justify-between gap-2">
+      <span>
+        Alle Raten, Überführungskosten, Vollkasko-Schätzungen (Berlin 12623, SF 7) und Wartungskosten sind realistische Marktrichtwerte für 20.000 km/Jahr und 0 € Anzahlung.
+      </span>
+      <span class="shrink-0">Vor Abschluss konkrete HSN/TSN &amp; Ausstattung prüfen.</span>
+    </footer>
+  </div>
+
+  <!-- Mobile Bottom Tab Navigation -->
+  <nav id="mobileBottomNav" class="hidden fixed bottom-0 left-0 right-0 z-40 border-t border-[var(--border)] bg-[var(--card)]/95 backdrop-blur px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] justify-around gap-1" aria-label="Mobile Navigation">
+    <button type="button" data-mtab="models" class="mtab-btn flex-1 flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl text-xs font-medium cursor-pointer transition min-h-[48px]">
+      <span class="text-base leading-none">🚗</span>
+      <span>Modelle</span>
+    </button>
+    <button type="button" data-mtab="compare" class="mtab-btn flex-1 flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl text-xs font-medium cursor-pointer transition min-h-[48px]">
+      <span class="text-base leading-none">📊</span>
+      <span>Vergleich</span>
+    </button>
+    <button type="button" data-mtab="params" class="mtab-btn flex-1 flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl text-xs font-medium cursor-pointer transition min-h-[48px]">
+      <span class="text-base leading-none">⚙️</span>
+      <span>Parameter</span>
+    </button>
+    <button type="button" data-mtab="deals" class="mtab-btn flex-1 flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl text-xs font-medium cursor-pointer transition min-h-[48px]">
+      <span class="text-base leading-none">🔗</span>
+      <span>Live-Deals</span>
+    </button>
+  </nav>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ---------- Curated Vehicles Database (updated by server.py / Netlify Blobs) ----------
+      /*__LIVE_SNAPSHOT_START__*/
+      const LIVE_SNAPSHOT = {
+  "meta": {
+    "lastUpdated": "30.12.2026, 17:58 Uhr",
+    "lastUpdatedIso": "2026-12-30T17:58:41",
+    "sourcesChecked": 13,
+    "sourcesOk": 13,
+    "dealsChecked": 21,
+    "dealsAlive": 21,
+    "dealsRemoved": 0,
+    "dealsAdded": 0,
+    "totalOnlineLm": 47,
+    "changes": []
+  },
+  "cars": [
+    {
+      "id": "leapmotor-b10",
+      "name": "Leapmotor B10 Design",
+      "subtitle": "67,1 kWh · 218 PS",
+      "badge": "Preis-Leistungs-Sieger",
+      "origin": "China (Stellantis-Netz)",
+      "wltp": 434,
+      "realSummer": 345,
+      "realWinter": 265,
+      "blp": 33900,
+      "cons": 19.6,
+      "rate36": 389,
+      "rate48": 369,
+      "kmStep": 36,
+      "transfer": 1320,
+      "ins": 88,
+      "vkClass": "VK 22",
+      "serviceInterval": "12M / 20 tkm",
+      "maint36": 16,
+      "maint48": 20,
+      "tires36": 19,
+      "tires48": 21,
+      "tiresSize": "18\"",
+      "isTageszulassung": false,
+      "note": "Sitzbelüftung & -heizung, Lenkradheizung, 360°-Kamera, CarPlay/Android Auto, Panoramadach und ACC sind in Design an Bord. Service bequem über das Stellantis-Händlernetz in Berlin/Brandenburg. Basis-Inserat #12935872 startet bei 321 € (5.000 km / 36M, 0 € Anz., 1.190 € Überf.) – hier realistisch auf 20.000 km/J. hochgerechnet.",
+      "analyzedDeals": [
+        {
+          "title": "LeasingMarkt – Inserat #12935872 (BEV Design)",
+          "terms": "321,00 €/Mon. Basis (36M · 5.000 km · 0 € Anz. · 1.190 € Überf.) – inkl. Sitzbelüftung, Lenkradheizung & 360°; im Inserat auf 20.000 km hochstellbar (~369–389 €)",
+          "url": "https://www.leasingmarkt.de/leasing/pkw/leapmotor-b10/12935872",
+          "verifiedAt": "17:58"
+        },
+        {
+          "title": "LeasingMarkt – Inserat #12201651 (BEV Design)",
+          "terms": "346,00 €/Mon. Basis (36M · 5.000 km · 0 € Anz. · 1.490 € Überf.) – volle Design-Ausstattung",
+          "url": "https://www.leasingmarkt.de/leasing/pkw/leapmotor-b10/12201651",
+          "verifiedAt": "17:58"
+        },
+        {
+          "title": "Sparneuwagen Dealcheck (67,1 kWh Design Pro Max)",
+          "terms": "315,00 €/Mon. bei 48M · 10.000 km · 0 € Anz. (UPE 33.900 €)",
+          "url": "https://www.sparneuwagen.de/leapmotor-b10-leasing-170321/",
+          "verifiedAt": "17:58"
+        },
+        {
+          "title": "Autohaus Dello Gruppe – Leapmotor Aktionen",
+          "terms": "Direkte Vertragshändler-Angebote für B10 Design Pro Max",
+          "url": "https://dello-gruppe.de/leapmotor-angebote",
+          "verifiedAt": "17:58"
+        }
+      ],
+      "portalLinks": [
+        {
+          "label": "LeasingMarkt (9 B10-Deals)",
+          "url": "https://www.leasingmarkt.de/leasing-leapmotor-b10"
+        },
+        {
+          "label": "GoLeasy B10",
+          "url": "https://www.goleasy.de/leasing/marken/leapmotor/b10"
+        },
+        {
+          "label": "Carwow B10",
+          "url": "https://www.carwow.de/leapmotor/b10/leasing"
+        },
+        {
+          "label": "LeasingDeal B10",
+          "url": "https://www.leasingdeal.de/marken/leapmotor/b10/"
+        }
+      ],
+      "origRate36": 389,
+      "origRate48": 369,
+      "liveStatus": "Geprüft 30.12., 17:58 · 9 Deals (ab 321 € Basis) · Autohaus Dello: 284 €"
+    },
+    {
+      "id": "leapmotor-c10",
+      "name": "Leapmotor C10 BEV Design",
+      "subtitle": "69,9 kWh · 218 PS (D-SUV)",
+      "badge": "Großes Familien-SUV",
+      "origin": "China (Stellantis-Netz)",
+      "wltp": 424,
+      "realSummer": 340,
+      "realWinter": 260,
+      "blp": 37600,
+      "cons": 20.8,
+      "rate36": 395,
+      "rate48": 359,
+      "kmStep": 40,
+      "transfer": 1525,
+      "ins": 108,
+      "vkClass": "VK 27",
+      "serviceInterval": "12M / 20 tkm",
+      "maint36": 17,
+      "maint48": 21,
+      "tires36": 24,
+      "tires48": 27,
+      "tiresSize": "20\"",
+      "isTageszulassung": false,
+      "note": "4,74 m großes SUV mit üppigem Platzangebot, Sitzbelüftung, Lenkradheizung, 360°-Kamera und Wärmepumpe. WICHTIG: Unbedingt schriftlich bestätigen lassen, dass es das aktuelle Modelljahr/Software-Update mit aktivem Wireless Apple CarPlay & Android Auto ist (ältere Chargen hatten es noch nicht). 20\"-Allwetterreifen sind etwas teurer.",
+      "analyzedDeals": [
+        {
+          "title": "LeasingMarkt – Inserat #12328300 (C10 BEV)",
+          "terms": "292,59 €/Mon. Basis (48M · 5.000 km · 0 € Anz. · 1.395 € Überf.) – inkl. Sitzbelüftung & 360°; auf 20.000 km angepasst ca. 359 €",
+          "url": "https://www.leasingmarkt.de/leasing/pkw/leapmotor-c10/12328300",
+          "verifiedAt": "17:58"
+        },
+        {
+          "title": "LeasingMarkt – Inserat #13437438 (C10 BEV, 36M)",
+          "terms": "365,00 €/Mon. Basis (36M · 5.000 km · 0 € Anz. · 1.495 € Überf.)",
+          "url": "https://www.leasingmarkt.de/leasing/pkw/leapmotor-c10/13437438",
+          "verifiedAt": "17:58"
+        },
+        {
+          "title": "Sparneuwagen Dealcheck (C10 69,9 kWh Lagerwagen)",
+          "terms": "280,00 €/Mon. bei 48M · 10.000 km · 0 € Anz. · 1.375 € Überf.",
+          "url": "https://www.sparneuwagen.de/leapmotor-c10-leasing-151109/",
+          "verifiedAt": "17:58"
+        }
+      ],
+      "portalLinks": [
+        {
+          "label": "LeasingMarkt (4 C10-Deals)",
+          "url": "https://www.leasingmarkt.de/leasing-leapmotor-c10"
+        },
+        {
+          "label": "GoLeasy C10",
+          "url": "https://www.goleasy.de/leasing/marken/leapmotor/c10"
+        },
+        {
+          "label": "Mivodo C10",
+          "url": "https://www.mivodo.com/marken/leapmotor/c10/"
+        },
+        {
+          "label": "LeasingDeal C10",
+          "url": "https://www.leasingdeal.de/marken/leapmotor/c10/"
+        }
+      ],
+      "origRate36": 395,
+      "origRate48": 359,
+      "liveStatus": "Geprüft 30.12., 17:58 · 4 Deals (ab 293 € Basis)"
+    },
+    {
+      "id": "geely-ex5",
+      "name": "Geely E5 (EX5) Max",
+      "subtitle": "60,2 / 68,4 kWh · 218 PS",
+      "badge": "Massagesitze & 2-Jahres-Service",
+      "origin": "China (Geely)",
+      "wltp": 425,
+      "realSummer": 330,
+      "realWinter": 250,
+      "blp": 41990,
+      "cons": 19.3,
+      "rate36": 425,
+      "rate48": 399,
+      "kmStep": 40,
+      "transfer": 1620,
+      "ins": 102,
+      "vkClass": "VK ~25",
+      "serviceInterval": "24M / 40 tkm",
+      "maint36": 8,
+      "maint48": 14,
+      "tires36": 21,
+      "tires48": 24,
+      "tiresSize": "19\"",
+      "isTageszulassung": false,
+      "note": "In der Top-Linie „Max“ (bzw. Max+) bekommst du zur Sitzbelüftung sogar Massagesitze vorne, Lenkradheizung, 360°-Kamera, Wireless CarPlay/Android Auto und HUD. Riesiger Vorteil für Vielfahrer: nur alle 24 Monate oder 40.000 km zur Inspektion! Auf Angebote mit 0 € Anzahlung achten (Lockangebote rechnen teils 6.000 € BAFA-Sonderzahlung ein).",
+      "analyzedDeals": [
+        {
+          "title": "LeasingMarkt – Inserat #13294126 (Geely E5 BEV, 0 € Anz.)",
+          "terms": "339,00 €/Mon. bei 48M · 10.000 km · 0,00 € Anz. · 1.490 € Überf. – inkl. Sitzbelüftung & 360°; auf 20.000 km ca. 399 €",
+          "url": "https://www.leasingmarkt.de/leasing/pkw/geely-e5/13294126",
+          "verifiedAt": "17:58"
+        },
+        {
+          "title": "Autohaus Hahn Gruppe – Geely E5 MAX+ (68,4 kWh)",
+          "terms": "299,00 €/Mon. (48M · 10.000 km mit 6.000 € BAFA-Sonderzahlung = 424 € ohne Förderung · 1.290 € Überf.), frei anpassbar",
+          "url": "https://www.hahn-gruppe.de/de-de/angebot/fahrzeug/geely/geely-e5-max-plus",
+          "verifiedAt": "17:58"
+        },
+        {
+          "title": "Sparneuwagen / Carwow Deal vom 25.12.2026",
+          "terms": "222,00 €/Mon. mit 6.000 € Förderung (388,67 € ohne Förderung · 36M · 10.000 km · 1.100 € Überf.)",
+          "url": "https://www.sparneuwagen.de/geely-e5-leasing-182231/",
+          "verifiedAt": "17:58"
+        }
+      ],
+      "portalLinks": [
+        {
+          "label": "LeasingMarkt Geely",
+          "url": "https://www.leasingmarkt.de/leasing-geely"
+        },
+        {
+          "label": "GoLeasy Geely E5",
+          "url": "https://www.goleasy.de/leasing/marken/geely/e5"
+        },
+        {
+          "label": "Carwow Geely E5",
+          "url": "https://www.carwow.de/geely/e5/leasing"
+        },
+        {
+          "label": "Mivodo Geely E5",
+          "url": "https://www.mivodo.com/marken/geely-leasing/e5/"
+        }
+      ],
+      "origRate36": 425,
+      "origRate48": 399,
+      "liveStatus": "Geprüft 30.12., 17:58 · 3 Deals (ab 242 € Basis) · Hahn Gruppe MAX+: 299 €"
+    },
+    {
+      "id": "hyundai-kona",
+      "name": "Hyundai Kona Elektro Prime",
+      "subtitle": "65,4 kWh · 204/218 PS (inkl. Sitz-Paket)",
+      "badge": "Versicherungs- & Effizienz-Tipp",
+      "origin": "Südkorea",
+      "wltp": 514,
+      "realSummer": 385,
+      "realWinter": 295,
+      "blp": 48500,
+      "cons": 18.3,
+      "rate36": 459,
+      "rate48": 439,
+      "kmStep": 42,
+      "transfer": 1520,
+      "ins": 82,
+      "vkClass": "VK 20",
+      "serviceInterval": "24M / 30 tkm",
+      "maint36": 17,
+      "maint48": 19,
+      "tires36": 20,
+      "tires48": 22,
+      "tiresSize": "18\"",
+      "isTageszulassung": false,
+      "note": "WICHTIG: Im „Prime“ unbedingt prüfen, ob das optionale Sitz-Paket (Leder + aktive Sitzbelüftung vorne) im Angebot steckt! 360°-Kamera, Lenkradheizung, HUD und Wireless CarPlay/Android Auto sind stark, echte Tasten im Cockpit und günstigste Typklasse (VK 20). Kalibriert auf die echten LeasingMarkt-/MeinAuto-Neuwagenangebote (hochgerechnet auf 20.000 km/J.).",
+      "analyzedDeals": [
+        {
+          "title": "LeasingMarkt – Inserat #13406469 (Kona Elektro 360°)",
+          "terms": "405,00 €/Mon. Basis (48M · 5.000 km · 0 € Anz., mit 360°-Kamera – Sitz-Paket/Belüftung beim Händler bestätigen lassen!)",
+          "url": "https://www.leasingmarkt.de/leasing/pkw/hyundai-kona_elektro/13406469",
+          "verifiedAt": "17:58"
+        },
+        {
+          "title": "LeasingMarkt – Inserat #13287805 (Kona Elektro 360°)",
+          "terms": "371,23 €/Mon. Basis (24M · 5.000 km · 0 € Anz. · 1.390 € Überf., inkl. 360°-Kamera)",
+          "url": "https://www.leasingmarkt.de/leasing/pkw/hyundai-kona_elektro/13287805",
+          "verifiedAt": "17:58"
+        },
+        {
+          "title": "MeinAuto.de – Kona Elektro Konfigurator",
+          "terms": "Ab 315,00 €/Mon. Basis – frei auf Linie „Prime + Sitz-Paket (Sitzbelüftung)“ & 20.000 km konfigurierbar",
+          "url": "https://www.meinauto.de/hyundai/kona/elektro/",
+          "verifiedAt": "17:58"
+        }
+      ],
+      "portalLinks": [
+        {
+          "label": "LeasingMarkt (17 Kona-Deals)",
+          "url": "https://www.leasingmarkt.de/leasing-hyundai-kona_elektro"
+        },
+        {
+          "label": "Carwow Kona Elektro",
+          "url": "https://www.carwow.de/hyundai/kona-elektro/leasing"
+        },
+        {
+          "label": "Auto-Leasing.deals Kona",
+          "url": "https://www.auto-leasing.deals/marken/hyundai/kona-e/"
+        }
+      ],
+      "origRate36": 459,
+      "origRate48": 439,
+      "liveStatus": "Geprüft 30.12., 17:58 · 17 Deals (ab 299 € Basis) · MeinAuto Kona Elektro: 315 €"
+    },
+    {
+      "id": "omoda-e5",
+      "name": "Omoda 5 EV (E5) Exclusive",
+      "subtitle": "61,0 kWh · 204 PS",
+      "badge": "Vollausstattungs-Deal",
+      "origin": "China (Chery)",
+      "wltp": 430,
+      "realSummer": 330,
+      "realWinter": 250,
+      "blp": 36900,
+      "cons": 19.2,
+      "rate36": 455,
+      "rate48": 429,
+      "kmStep": 38,
+      "transfer": 1630,
+      "ins": 100,
+      "vkClass": "VK ~25",
+      "serviceInterval": "12M / 20 tkm",
+      "maint36": 15,
+      "maint48": 19,
+      "tires36": 19,
+      "tires48": 21,
+      "tiresSize": "18\"",
+      "isTageszulassung": false,
+      "note": "In der Linie „Exclusive“ ohne Paket-Chaos alles Serie: Sitzbelüftung, Lenkradheizung, 540°/360°-Kamera (inkl. Unterbodenansicht), Wireless CarPlay/Android Auto, HUD und Sony-Audio. DC-Schnellladen max. 80 kW – für den Mix aus Berliner Laternenlader + Lidl völlig ausreichend. Achte bei günstigen Omoda-5-Inseraten auf den Antrieb (BEV vs. HEV/Benziner).",
+      "analyzedDeals": [
+        {
+          "title": "Carwow – Omoda 5 EV Exclusive (61 kWh BEV)",
+          "terms": "Offizielles Carwow-Leasing (Referenz 449 €/Mon. bei 48M + 1.500 € Überf.; Angebote von Vertragshändlern direkt mit 0 € Anz. & 20.000 km anfragbar)",
+          "url": "https://www.carwow.de/omoda/omoda-ev-5/leasing",
+          "verifiedAt": "17:58"
+        },
+        {
+          "title": "Carwow – Omoda 5 EV Händlerangebote vergleichen",
+          "terms": "Konfigurierbare Neuwagen- & Bestandsangebote deutscher Omoda-Partner",
+          "url": "https://www.carwow.de/omoda/omoda-ev-5/angebote",
+          "verifiedAt": "17:58"
+        },
+        {
+          "title": "LeasingMarkt – Inserat #13350993 (Omoda 5 ab 302,66 €)",
+          "terms": "302,66 €/Mon. (0 € Anz. · 10.000 km · 360° & Sitzbelüftung – ACHTUNG: genau prüfen, ob BEV-Elektro oder Verbrenner/Hybrid!)",
+          "url": "https://www.leasingmarkt.de/leasing/pkw/omoda-5/13350993",
+          "verifiedAt": "17:58"
+        }
+      ],
+      "portalLinks": [
+        {
+          "label": "GoLeasy Omoda 5",
+          "url": "https://www.goleasy.de/leasing/marken/omoda/5"
+        },
+        {
+          "label": "Mivodo Omoda 5",
+          "url": "https://www.mivodo.com/marken/omoda-leasing/5/"
+        },
+        {
+          "label": "LeasingMarkt Omoda",
+          "url": "https://www.leasingmarkt.de/leasing-omoda"
+        },
+        {
+          "label": "LeasingDeal Omoda 5",
+          "url": "https://www.leasingdeal.de/marken/omoda/omoda-5/"
+        }
+      ],
+      "origRate36": 455,
+      "origRate48": 429,
+      "liveStatus": "Geprüft 30.12., 17:58 · 4 Deals (ab 0 € Basis) · Carwow Omoda 5 EV: 449 €"
+    },
+    {
+      "id": "byd-seal-u",
+      "name": "BYD Seal U EV Comfort",
+      "subtitle": "71,8 kWh · 218 PS (rein elektrisch)",
+      "badge": "Komfort-Gleiter (Achtung VK 29)",
+      "origin": "China (BYD)",
+      "wltp": 420,
+      "realSummer": 350,
+      "realWinter": 270,
+      "blp": 42990,
+      "cons": 21.2,
+      "rate36": 449,
+      "rate48": 419,
+      "kmStep": 44,
+      "transfer": 1420,
+      "ins": 132,
+      "vkClass": "VK 29",
+      "serviceInterval": "24M / 30 tkm",
+      "maint36": 16,
+      "maint48": 20,
+      "tires36": 22,
+      "tires48": 24,
+      "tiresSize": "19\"",
+      "isTageszulassung": false,
+      "note": "Schon im „Comfort“ sind Sitzbelüftung, Lenkradheizung, 360°-Kamera, Wireless CarPlay/Android Auto und Wärmepumpe Serie; BYD-Händler gibt es direkt in Berlin. ACHTUNG (1): Darauf achten, dass es der reine „EV“ ist (nicht der Plug-in-Hybrid „DM-i“). ACHTUNG (2): Sehr hohe Berliner Vollkasko-Typklasse VK 29 (~50 €/Mon. teurer als der Kona!).",
+      "analyzedDeals": [
+        {
+          "title": "MeinAuto.de – BYD Seal U Bestandsdeal (EZ 10/2026, 15 km)",
+          "terms": "Ab 312,00 €/Mon. Basis (Tageszulassung, 10.000 km / 60M – im Konfigurator auf 36/48M & 20.000 km anpassbar; Antrieb EV vs. DM-i beachten)",
+          "url": "https://www.meinauto.de/byd/neuwagen/seal/angebote/seal-u",
+          "verifiedAt": "17:58"
+        },
+        {
+          "title": "LeasingMarkt – Inserat #13461583 (BYD Seal U Vollausst.)",
+          "terms": "522,36 €/Mon. (0 € Anz. · 10.000 km · Sitzbelüftung, Lenkradheizung & 360° – Laufzeit auf 36/48M anpassen & EV/DM-i prüfen)",
+          "url": "https://www.leasingmarkt.de/leasing/pkw/byd-seal_u/13461583",
+          "verifiedAt": "17:58"
+        },
+        {
+          "title": "LeasingMarkt – Inserat #13451053 (Alternative: BYD Sealion 7 BEV)",
+          "terms": "581,03 €/Mon. (0 € Anz. · rein elektrisches 800V-Schwester-SUV mit Sitzbelüftung, Lenkradheizung & 360°)",
+          "url": "https://www.leasingmarkt.de/leasing/pkw/byd-sealion_7/13451053",
+          "verifiedAt": "17:58"
+        }
+      ],
+      "portalLinks": [
+        {
+          "label": "LeasingMarkt Seal U",
+          "url": "https://www.leasingmarkt.de/leasing-byd-seal_u"
+        },
+        {
+          "label": "LeasingMarkt Sealion 7",
+          "url": "https://www.leasingmarkt.de/leasing-byd-sealion_7"
+        },
+        {
+          "label": "GoLeasy Seal U",
+          "url": "https://www.goleasy.de/leasing/marken/byd/seal-u"
+        },
+        {
+          "label": "Mivodo Seal U",
+          "url": "https://www.mivodo.com/marken/byd-leasing/seal-u/"
+        }
+      ],
+      "origRate36": 449,
+      "origRate48": 419,
+      "liveStatus": "Geprüft 30.12., 17:58 · 5 Deals (ab 0 € Basis) · MeinAuto Seal U: 312 €"
+    },
+    {
+      "id": "xpeng-g6",
+      "name": "XPeng G6 RWD Standard Range",
+      "subtitle": "66,0 kWh · 252 PS · 800-Volt",
+      "badge": "800V-Hightech (mit BAFA top)",
+      "origin": "China (XPeng)",
+      "wltp": 435,
+      "realSummer": 360,
+      "realWinter": 280,
+      "blp": 43600,
+      "cons": 18.9,
+      "rate36": 559,
+      "rate48": 529,
+      "kmStep": 46,
+      "transfer": 1420,
+      "ins": 112,
+      "vkClass": "VK 27",
+      "serviceInterval": "12M / 20 tkm",
+      "maint36": 17,
+      "maint48": 21,
+      "tires36": 24,
+      "tires48": 27,
+      "tiresSize": "20\"",
+      "isTageszulassung": false,
+      "note": "Top-Aerodynamik und 800V-Schnellladetechnik (bis 215 kW DC – ideal für kurze Lidl-HPC-Stopps & Langstrecke). Vollausstattung ab Werk: Sitzbelüftung, Lenkradheizung, Sitzheizung v+h, 360°-Kamera, Wireless CarPlay/Android Auto. Bei Autohaus Starke ohne Prämie 469 € (10.000 km / 48M, 1.290 € Überf.) → bei 20.000 km ca. 529 €. Mit BAFA-Prämie deutlich unter dem 400-€-Mehrkostenlimit!",
+      "analyzedDeals": [
+        {
+          "title": "Autohaus Starke – Offizielles XPENG G6 MY26 Privatleasing",
+          "terms": "469,00 €/Mon. komplett ohne Prämie / 0 € Anz. (bzw. 399 € mit 3.000 € Prämie / 329 € mit 6.000 € Prämie) · 48M · 10.000 km · 1.290 € Überf. → bei 20.000 km ca. 529 €",
+          "url": "https://www.starke-autos.de/detail/xpeng-g6-my26-privatleasing",
+          "verifiedAt": "17:58"
+        },
+        {
+          "title": "LeasingMarkt – Inserat #13473715 (XPENG G6)",
+          "terms": "537,46 €/Mon. Basis (0 € Anz. · 10.000 km · inkl. Sitzbelüftung & 360°-Kamera)",
+          "url": "https://www.leasingmarkt.de/leasing/pkw/xpeng-g6/13473715",
+          "verifiedAt": "17:58"
+        }
+      ],
+      "portalLinks": [
+        {
+          "label": "LeasingMarkt XPeng G6",
+          "url": "https://www.leasingmarkt.de/leasing-xpeng-g6"
+        },
+        {
+          "label": "GoLeasy XPeng G6",
+          "url": "https://www.goleasy.de/leasing/marken/xpeng/g6"
+        },
+        {
+          "label": "Mivodo XPeng G6",
+          "url": "https://www.mivodo.com/marken/xpeng/g6/"
+        },
+        {
+          "label": "LeasingDeal XPeng G6",
+          "url": "https://www.leasingdeal.de/marken/xpeng/g6/"
+        }
+      ],
+      "origRate36": 559,
+      "origRate48": 529,
+      "liveStatus": "Geprüft 30.12., 17:58 · 5 Deals (ab 0 € Basis) · Autohaus Starke MY26 (0 € Prämie): 469 €"
+    },
+    {
+      "id": "custom",
+      "name": "Eigenes Leasing-Angebot",
+      "subtitle": "Frei eingebbar (z. B. LeasingMarkt-Deal)",
+      "badge": "Eigenes Angebot",
+      "origin": "Individuell",
+      "wltp": 450,
+      "realSummer": 350,
+      "realWinter": 270,
+      "blp": 40000,
+      "cons": 19.5,
+      "rate36": 350,
+      "rate48": 325,
+      "kmStep": 38,
+      "transfer": 1290,
+      "ins": 95,
+      "vkClass": "individuell",
+      "serviceInterval": "bitte prüfen",
+      "maint36": 15,
+      "maint48": 18,
+      "tires36": 20,
+      "tires48": 22,
+      "tiresSize": "18–19\"",
+      "isTageszulassung": false,
+      "note": "Nutze rechts die Eingabefelder, um jedes reale Angebot von LeasingMarkt, GoLeasy, Carwow oder einem Berliner Autohaus exakt mit deinem Kia Ceed JD zu vergleichen. Prüfe immer: km-Paket, 0 € Sonderzahlung, Überführung, Typklasse (HSN/TSN) und ob die gewünschte Sitzbelüftung tatsächlich verbaut ist.",
+      "analyzedDeals": [],
+      "portalLinks": [
+        {
+          "label": "MeinAuto E-Leasing",
+          "url": "https://www.meinauto.de/leasing/elektro/"
+        },
+        {
+          "label": "Sparneuwagen E-Deals",
+          "url": "https://www.sparneuwagen.de/antriebsart/elektro/"
+        },
+        {
+          "label": "GoLeasy Portal",
+          "url": "https://www.goleasy.de/"
+        },
+        {
+          "label": "Mivodo Portal",
+          "url": "https://www.mivodo.com/"
+        }
+      ]
+    }
+  ]
+};
+      /*__LIVE_SNAPSHOT_END__*/
+
+      let liveMeta = LIVE_SNAPSHOT.meta || {};
+      let carsData = Array.isArray(LIVE_SNAPSHOT.cars) ? LIVE_SNAPSHOT.cars : [];
+
+      const STORAGE_DEALS_KEY = 'leasing_mk_deals_v1';
+      const STORAGE_VIEW_KEY = 'leasing_mk_view_mode';
+      const STORAGE_THEME_KEY = 'leasing_mk_theme';
+
+      const CHARGE_PROFILES = {
+        clever: { price: 0.37, fee: 5.99 },
+        shell:  { price: 0.40, fee: 5.99 },
+        noabo:  { price: 0.44, fee: 0.00 },
+        lidl:   { price: 0.34, fee: 0.00 }
+      };
+
+      const TAB_TITLES = {
+        models: 'Modelle',
+        compare: 'Kosten-Vergleich',
+        params: 'Parameter',
+        deals: 'Live-Deals & Rechner',
+        all: 'Alle Bereiche'
+      };
+
+      // ---------- State ----------
+      const defaultState = () => ({
+        contractKm: 20000,
+        realKm: 19660,
+        fuelPrice: 2.10,
+        kiaCons: 7.35,
+        kiaIns: 42,
+        kiaTax: 100,
+        kiaMaint: 350,
+        kiaTires: 16,
+        kiaRisk: 0,
+        saveAdac: false,
+        term: 48,
+        budget: 400,
+        chargeProfile: 'clever',
+        kwhPrice: 0.37,
+        chargeFee: 5.99,
+        styleFactor: 1.00,
+        thg: 160,
+        returnBuf: 12,
+        bafa: 0,
+        sort: 'diff',
+        selectedId: 'leapmotor-b10',
+        overrides: {}
+      });
+
+      let state = defaultState();
+      let viewMode = 'auto'; // 'auto' | 'mobile' | 'desktop'
+      let mobileTab = 'models'; // 'models' | 'compare' | 'params' | 'deals' | 'all'
+      try {
+        const savedView = localStorage.getItem(STORAGE_VIEW_KEY);
+        if (savedView === 'mobile' || savedView === 'desktop' || savedView === 'auto') {
+          viewMode = savedView;
+        }
+        if (carsData.length === 0) {
+          const cached = JSON.parse(localStorage.getItem(STORAGE_DEALS_KEY) || 'null');
+          if (cached && Array.isArray(cached.cars) && cached.cars.length > 0) {
+            carsData = cached.cars;
+            liveMeta = cached.meta || liveMeta;
+          }
+        }
+      } catch (_) {}
+
+      // ---------- View & Theme Helpers ----------
+      function isEffectiveMobile() {
+        if (viewMode === 'mobile') return true;
+        if (viewMode === 'desktop') return false;
+        return window.innerWidth < 768;
+      }
+
+      function applyViewLayout() {
+        const mob = isEffectiveMobile();
+        const wideScreen = window.innerWidth >= 520;
+        document.body.classList.toggle('is-mobile-view', mob);
+        document.body.classList.toggle('is-desktop-screen', mob && wideScreen);
+
+        document.querySelectorAll('.view-btn').forEach(btn => {
+          setActiveClass(btn, btn.dataset.view === viewMode);
+        });
+
+        const sections = [
+          { el: document.getElementById('secModels'), key: 'models' },
+          { el: document.getElementById('secCompare'), key: 'compare' },
+          { el: document.getElementById('secParams'), key: 'params' },
+          { el: document.getElementById('secDeals'), key: 'deals' }
+        ];
+
+        sections.forEach(s => {
+          if (!s.el) return;
+          if (!mob || mobileTab === 'all' || mobileTab === s.key) {
+            s.el.classList.remove('mobile-hidden-tab');
+          } else {
+            s.el.classList.add('mobile-hidden-tab');
+          }
+        });
+
+        const activeTitle = document.getElementById('mActiveTabTitle');
+        if (activeTitle) activeTitle.textContent = TAB_TITLES[mobileTab] || 'Modelle';
+        const showAllBtn = document.getElementById('btnMobileShowAll');
+        if (showAllBtn) showAllBtn.textContent = mobileTab === 'all' ? 'Tab-Ansicht' : 'Alle untereinander';
+
+        document.querySelectorAll('.mtab-btn').forEach(btn => {
+          const active = btn.dataset.mtab === mobileTab;
+          btn.classList.toggle('bg-[var(--secondary)]', active);
+          btn.classList.toggle('text-[var(--primary)]', active);
+          btn.classList.toggle('font-semibold', active);
+          btn.classList.toggle('text-[var(--muted-foreground)]', !active);
+        });
+      }
+
+      function updateThemeIcon() {
+        const isDark = document.documentElement.classList.contains('dark');
+        document.getElementById('iconTheme').textContent = isDark ? '☀️' : '🌙';
+      }
+
+      // ---------- Math & Formatting Helpers ----------
+      const num = (v, fallback = 0) => {
+        const n = Number(v);
+        return Number.isFinite(n) ? n : fallback;
+      };
+
+      const fmtEur = (v, dec = 0) =>
+        num(v).toLocaleString('de-DE', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + ' €';
+
+      const fmtSignedEur = (v, dec = 0) => {
+        const n = num(v);
+        const abs = Math.abs(n).toLocaleString('de-DE', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+        if (Math.abs(n) < 0.005) return '0 €';
+        return (n > 0 ? '+' : '−') + abs + ' €';
+      };
+
+      const fmtKm = (v) => num(v).toLocaleString('de-DE') + ' km';
+
+      function calcKia() {
+        const realKm = num(state.realKm, 19660);
+        const fuel = (realKm / 100) * num(state.kiaCons, 7.35) * num(state.fuelPrice, 2.10) / 12;
+        const ins = num(state.kiaIns, 42);
+        const tax = num(state.kiaTax, 100) / 12;
+        const maint = num(state.kiaMaint, 350) / 12;
+        const tires = num(state.kiaTires, 16) * (realKm / 20000);
+        const risk = num(state.kiaRisk, 0) / 12;
+        const total = fuel + ins + tax + maint + tires + risk;
+        return { fuel, ins, tax, maint, tires, risk, total };
+      }
+
+      function getCarEffective(car) {
+        const ov = state.overrides[car.id] || {};
+        const contractKm = num(state.contractKm, 20000);
+        const realKm = num(state.realKm, 19660);
+        const term = state.term === 36 ? 36 : 48;
+        const baseRate20k = term === 36 ? car.rate36 : car.rate48;
+        const rateFromKm = Math.max(99, baseRate20k + ((contractKm - 20000) / 5000) * car.kmStep);
+        const insFromKm = car.ins * (1 + ((contractKm - 20000) / 5000) * 0.04);
+
+        const name = (ov.name !== undefined && String(ov.name).trim() !== '') ? String(ov.name).trim() : car.name;
+        const rate = ov.rate !== undefined ? num(ov.rate, rateFromKm) : rateFromKm;
+        const transfer = ov.transfer !== undefined ? num(ov.transfer, car.transfer) : car.transfer;
+        const ins = ov.ins !== undefined ? num(ov.ins, insFromKm) : insFromKm;
+        const cons = ov.cons !== undefined ? num(ov.cons, car.cons) : car.cons;
+        const baseMaint = term === 36 ? car.maint36 : car.maint48;
+        const maint = ov.maint !== undefined ? num(ov.maint, baseMaint) : baseMaint * Math.max(0.85, realKm / 20000);
+        const baseTires = term === 36 ? car.tires36 : car.tires48;
+        const tires = ov.tires !== undefined ? num(ov.tires, baseTires) : baseTires * (realKm / 20000);
+
+        return { name, rate, transfer, ins, cons, maint, tires, hasOverride: Object.keys(ov).length > 0 };
+      }
+
+      function calcEv(car, kia) {
+        const contractKm = num(state.contractKm, 20000);
+        const realKm = num(state.realKm, 19660);
+        const term = state.term === 36 ? 36 : 48;
+        const eff = getCarEffective(car);
+        const transferMon = eff.transfer / term;
+        const styleFactor = num(state.styleFactor, 1.0);
+        const elecEnergy = (realKm / 100) * eff.cons * styleFactor * num(state.kwhPrice, 0.37) / 12;
+        const elecFee = num(state.chargeFee, 0);
+        const elec = elecEnergy + elecFee;
+        const returnBuf = num(state.returnBuf, 12);
+        const kulanzPerYear = 2500 / (term / 12);
+        const mehrKmFee = realKm > contractKm + kulanzPerYear ? ((realKm - contractKm) * 0.10) / 12 : 0;
+        const thg = -num(state.thg, 160) / 12;
+        const bafaMon = -num(state.bafa, 0) / term;
+        const adacSave = state.saveAdac ? -(49 / 12) : 0;
+
+        const total = eff.rate + transferMon + elec + eff.ins + eff.maint + eff.tires + returnBuf + mehrKmFee + thg + bafaMon + adacSave;
+        const diff = total - kia.total;
+        const fuelSaving = kia.fuel - elec;
+        const winterRangeAdj = Math.round(car.realWinter / styleFactor);
+        const summerRangeAdj = Math.round(car.realSummer / styleFactor);
+        const daysBetweenCharges = Math.max(1.5, Math.round(((winterRangeAdj * 0.78) / 90) * 10) / 10);
+
+        return { car, eff, term, transferMon, elec, ins: eff.ins, tax: 0, maint: eff.maint, tires: eff.tires, returnBuf, mehrKmFee, thg, bafaMon, adacSave, total, diff, fuelSaving, winterRangeAdj, summerRangeAdj, daysBetweenCharges };
+      }
+
+      function budgetStatus(diff) {
+        const b = num(state.budget, 400);
+        if (diff <= b) return { label: `${fmtEur(b - diff)} unter Limit`, short: 'Im Budget', textCls: 'text-[var(--success)]', borderCls: 'border-[var(--success)]' };
+        if (diff <= b + 40) return { label: `${fmtEur(diff - b)} über Limit`, short: 'Knapp drüber', textCls: 'text-[var(--warning)]', borderCls: 'border-[var(--warning)]' };
+        return { label: `${fmtEur(diff - b)} über Limit`, short: 'Über Budget', textCls: 'text-[var(--error)]', borderCls: 'border-[var(--error)]' };
+      }
+
+      function setActiveClass(el, active) {
+        if (active) {
+          el.classList.add('bg-[var(--primary)]', 'text-[var(--primary-foreground)]', 'border-[var(--primary)]');
+          el.classList.remove('bg-[var(--background)]', 'text-[var(--foreground)]', 'border-[var(--border)]');
+        } else {
+          el.classList.remove('bg-[var(--primary)]', 'text-[var(--primary-foreground)]', 'border-[var(--primary)]');
+          el.classList.add('bg-[var(--background)]', 'text-[var(--foreground)]', 'border-[var(--border)]');
+        }
+      }
+
+      function renderAnalyzedDeals(deals) {
+        if (!Array.isArray(deals) || deals.length === 0) return '';
+        return deals.map(d =>
+          `<a href="${d.url}" target="_blank" rel="noopener noreferrer" class="block p-3 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] hover:bg-[var(--secondary)] transition space-y-1">
+            <div class="flex items-start justify-between gap-2">
+              <span class="text-xs font-semibold text-[var(--foreground)] leading-snug">${d.title}${d.verifiedAt ? ` <span class="ml-1 px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--success)] font-medium whitespace-nowrap">✓ Live ${d.verifiedAt}</span>` : ''}</span>
+              <span class="inline-flex items-center gap-1 text-xs font-medium text-[var(--link)] shrink-0">
+                Öffnen ↗
+              </span>
+            </div>
+            <div class="text-xs text-[var(--muted-foreground)] leading-relaxed">${d.terms}</div>
+          </a>`
+        ).join('');
+      }
+
+      function renderPortalLinks(links) {
+        if (!Array.isArray(links) || links.length === 0) return '';
+        return links.map(l =>
+          `<a href="${l.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-[var(--link)] transition min-h-[36px]">
+            ${l.label} ↗
+          </a>`
+        ).join('');
+      }
+
+      function renderStackedBar(containerId, segments, maxTotal) {
+        const el = document.getElementById(containerId);
+        if (!el) return;
+        const safeMax = Math.max(1, maxTotal);
+        el.innerHTML = segments
+          .filter(s => s.value > 0.2)
+          .map(s => `<div style="width:${((s.value / safeMax) * 100).toFixed(2)}%; background:${s.color};" title="${s.label}: ${fmtEur(s.value, 2)}/Mon." class="h-full transition-all duration-300 border-r border-[var(--background)] last:border-r-0"></div>`)
+          .join('');
+      }
+
+      function syncInputsFromState() {
+        document.getElementById('inRealKm').value = state.realKm;
+        document.getElementById('inFuelPrice').value = state.fuelPrice.toFixed(2);
+        document.getElementById('inKiaCons').value = state.kiaCons.toFixed(2);
+        document.getElementById('inKiaIns').value = state.kiaIns;
+        document.getElementById('inKiaTax').value = state.kiaTax;
+        document.getElementById('inKiaMaint').value = state.kiaMaint;
+        document.getElementById('inKiaTires').value = state.kiaTires;
+        document.getElementById('inKiaRisk').value = state.kiaRisk;
+        document.getElementById('inSaveAdac').checked = state.saveAdac;
+        document.getElementById('inBudget').value = state.budget;
+        document.getElementById('inKwhPrice').value = state.kwhPrice.toFixed(2);
+        document.getElementById('inChargeFee').value = state.chargeFee.toFixed(2);
+        document.getElementById('inThg').value = state.thg;
+        document.getElementById('inReturnBuf').value = state.returnBuf;
+        document.getElementById('inSort').value = state.sort;
+      }
+
+      function syncCarEditor(car, ev) {
+        const activeId = document.activeElement ? document.activeElement.id : '';
+        if (activeId !== 'edName') document.getElementById('edName').value = ev.eff.name;
+        if (activeId !== 'edRate') document.getElementById('edRate').value = Math.round(ev.eff.rate);
+        if (activeId !== 'edTransfer') document.getElementById('edTransfer').value = Math.round(ev.eff.transfer);
+        if (activeId !== 'edIns') document.getElementById('edIns').value = Math.round(ev.eff.ins);
+        if (activeId !== 'edCons') document.getElementById('edCons').value = ev.eff.cons.toFixed(1);
+        if (activeId !== 'edMaint') document.getElementById('edMaint').value = Math.round(ev.eff.maint);
+        if (activeId !== 'edTires') document.getElementById('edTires').value = Math.round(ev.eff.tires);
+
+        const notice = document.getElementById('customOverrideNotice');
+        if (ev.eff.hasOverride && car.id !== 'custom') {
+          notice.textContent = 'Eigene Angebotswerte aktiv – „Richtwerte laden“ setzt auf den recherchierten Stand zurück.';
+          notice.classList.remove('hidden');
+        } else {
+          notice.classList.add('hidden');
+        }
+      }
+
+      // ---------- Main Render ----------
+      function render() {
+        const kia = calcKia();
+        if (!carsData.length) return;
+        const evResults = carsData.map(c => calcEv(c, kia));
+        const selected = evResults.find(r => r.car.id === state.selectedId) || evResults[0];
+        const status = budgetStatus(selected.diff);
+
+        document.getElementById('valContractKm').textContent = fmtKm(state.contractKm) + '/Jahr';
+        document.getElementById('valRealKm').textContent = fmtKm(state.realKm) + '/Jahr';
+        const utilPct = (state.realKm / state.contractKm) * 100;
+        const utilEl = document.getElementById('valKmUtilization');
+        const kulanzPerYear = 2500 / (state.term / 12);
+        if (state.realKm <= state.contractKm) {
+          utilEl.textContent = `Vertragsauslastung: ${utilPct.toFixed(1).replace('.', ',')} % von ${fmtKm(state.contractKm)}/J. (${fmtKm(state.contractKm - state.realKm)}/J. Puffer)`;
+          utilEl.className = 'text-xs text-[var(--success)] tabular-nums';
+        } else if (state.realKm <= state.contractKm + kulanzPerYear) {
+          utilEl.textContent = `Achtung: ${utilPct.toFixed(1).replace('.', ',')} % (+${fmtKm(state.realKm - state.contractKm)}/J. – noch in ~2.500 km Kulanz)`;
+          utilEl.className = 'text-xs text-[var(--warning)] tabular-nums';
+        } else {
+          const overKm = state.realKm - state.contractKm;
+          utilEl.textContent = `Warnung: +${fmtKm(overKm)}/J. über Vertrag! ~${fmtEur((overKm * 0.10) / 12, 2)}/Mon. Nachzahlung eingerechnet.`;
+          utilEl.className = 'text-xs text-[var(--error)] font-medium tabular-nums';
+        }
+
+        document.getElementById('valFuelPrice').textContent = state.fuelPrice.toFixed(2).replace('.', ',') + ' €/l';
+        document.getElementById('valKiaCons').textContent = state.kiaCons.toFixed(2).replace('.', ',') + ' l/100 km';
+        document.getElementById('valKiaRisk').textContent = `${fmtEur(state.kiaRisk)}/Jahr (${fmtEur(state.kiaRisk / 12)}/Mon.)`;
+        document.getElementById('kiaMiniSum').textContent = fmtEur(kia.total, 2) + '/Mon.';
+        document.getElementById('valKwhPrice').textContent = state.kwhPrice.toFixed(2).replace('.', ',') + ' €/kWh';
+        document.getElementById('valChargeFee').textContent = state.chargeFee.toFixed(2).replace('.', ',') + ' €';
+        document.getElementById('chargeSummaryBadge').textContent = `${state.kwhPrice.toFixed(2).replace('.', ',')} €/kWh + ${state.chargeFee.toFixed(2).replace('.', ',')} €`;
+        document.getElementById('valThg').textContent = `${fmtEur(state.thg)}/J. (−${fmtEur(state.thg / 12, 0)}/Mon.)`;
+        document.getElementById('valReturnBuf').textContent = `${fmtEur(state.returnBuf)}/Mon.`;
+        const bafaMonVal = state.bafa / state.term;
+        document.getElementById('valBafaEffect').textContent = bafaMonVal > 0 ? `−${fmtEur(bafaMonVal, 2)}/Mon. (${state.term}M)` : '0 €/Mon.';
+
+        document.querySelectorAll('.contractkm-btn').forEach(btn => setActiveClass(btn, num(btn.dataset.contractkm) === state.contractKm));
+        document.querySelectorAll('.realkm-preset').forEach(btn => setActiveClass(btn, Math.round(num(btn.dataset.realkm)) === Math.round(state.realKm)));
+        document.querySelectorAll('.fuel-preset').forEach(btn => setActiveClass(btn, Math.abs(num(btn.dataset.fuel) - state.fuelPrice) < 0.005));
+        document.querySelectorAll('.risk-preset').forEach(btn => setActiveClass(btn, Math.round(num(btn.dataset.risk)) === Math.round(state.kiaRisk)));
+        document.querySelectorAll('.term-btn').forEach(btn => setActiveClass(btn, num(btn.dataset.term) === state.term));
+        document.querySelectorAll('.charge-btn').forEach(btn => setActiveClass(btn, btn.dataset.charge === state.chargeProfile));
+        document.querySelectorAll('.style-btn').forEach(btn => setActiveClass(btn, Math.abs(num(btn.dataset.style) - state.styleFactor) < 0.005));
+        document.querySelectorAll('.bafa-btn').forEach(btn => setActiveClass(btn, num(btn.dataset.bafa) === state.bafa));
+
+        // Desktop KPIs
+        document.getElementById('kpiKiaTotal').textContent = fmtEur(kia.total);
+        document.getElementById('kpiKiaSub').textContent = `davon ${fmtEur(kia.fuel)} Benzin E5` + (kia.risk > 0 ? ` · ${fmtEur(kia.risk)} Risiko` : '');
+        document.getElementById('kpiEvName').textContent = `${selected.eff.name} All-in`;
+        document.getElementById('kpiEvTotal').textContent = fmtEur(selected.total);
+        document.getElementById('kpiEvSub').textContent = `Rate ${fmtEur(selected.eff.rate)} + Nebenk. − Gutschr.`;
+
+        const kpiDiffTotal = document.getElementById('kpiDiffTotal');
+        const kpiDiffBadge = document.getElementById('kpiDiffBadge');
+        const kpiDiffCard = document.getElementById('kpiDiffCard');
+        kpiDiffTotal.textContent = fmtSignedEur(selected.diff);
+        kpiDiffTotal.className = `text-xl sm:text-2xl font-bold tabular-nums ${status.textCls}`;
+        kpiDiffBadge.textContent = status.label;
+        kpiDiffBadge.className = `text-xs font-medium mt-1 truncate ${status.textCls}`;
+        kpiDiffCard.className = `bg-[var(--card)] border-2 ${status.borderCls} rounded-xl p-3.5 sm:p-4 min-w-0`;
+
+        const kpiFuel = document.getElementById('kpiFuelSaving');
+        kpiFuel.textContent = selected.fuelSaving >= 0 ? `−${fmtEur(selected.fuelSaving)}` : `+${fmtEur(Math.abs(selected.fuelSaving))}`;
+        kpiFuel.className = `text-xl sm:text-2xl font-bold tabular-nums ${selected.fuelSaving >= 0 ? 'text-[var(--success)]' : 'text-[var(--error)]'}`;
+        document.getElementById('kpiFuelSub').textContent = `Strom ${fmtEur(selected.elec)} statt E5 ${fmtEur(kia.fuel)}`;
+
+        // Mobile Sticky KPIs
+        document.getElementById('mKpiKia').textContent = fmtEur(kia.total);
+        document.getElementById('mKpiEvLabel').textContent = selected.eff.name.split(' ').slice(0, 2).join(' ');
+        document.getElementById('mKpiEv').textContent = fmtEur(selected.total);
+        const mDiff = document.getElementById('mKpiDiff');
+        mDiff.textContent = fmtSignedEur(selected.diff);
+        mDiff.className = `text-sm font-bold tabular-nums ${status.textCls}`;
+        document.getElementById('mKpiDiffBox').className = `rounded-lg bg-[var(--card)] border-2 ${status.borderCls} px-2 py-1.5 text-center min-w-0`;
+
+        // Cards Grid
+        const curated = evResults.filter(r => r.car.id !== 'custom');
+        const customRes = evResults.find(r => r.car.id === 'custom');
+        curated.sort((a, b) => {
+          if (state.sort === 'rate') return a.eff.rate - b.eff.rate;
+          if (state.sort === 'range') return b.winterRangeAdj - a.winterRangeAdj;
+          return a.diff - b.diff;
+        });
+
+        const ordered = customRes ? [...curated, customRes] : curated;
+        const grid = document.getElementById('cardsGrid');
+        grid.innerHTML = ordered.map(r => {
+          const isSel = r.car.id === selected.car.id;
+          const st = budgetStatus(r.diff);
+          const selCls = isSel ? 'border-2 border-[var(--primary)] bg-[var(--card)] shadow-sm' : 'border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)]';
+          const isCustom = r.car.id === 'custom';
+          return `
+            <div data-car="${r.car.id}" class="car-card text-left rounded-xl p-3.5 transition cursor-pointer flex flex-col justify-between gap-2.5 min-w-0 ${selCls}">
+              <div class="space-y-1.5 w-full">
+                <div class="flex items-start justify-between gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--foreground)] font-medium truncate">${r.car.badge}</span>
+                  ${isSel ? '<span class="text-xs font-semibold text-[var(--primary)] shrink-0">Aktiv</span>' : ''}
+                </div>
+                <div class="font-bold text-sm text-[var(--foreground)] leading-snug">${r.eff.name}</div>
+                <div class="text-xs text-[var(--muted-foreground)] truncate">${r.car.subtitle}</div>
+              </div>
+
+              <div class="w-full pt-2 border-t border-[var(--card-border)] space-y-1.5">
+                <div class="flex items-baseline justify-between gap-2">
+                  <span class="text-xs text-[var(--muted-foreground)]">Mehrkosten/Mon.</span>
+                  <span class="text-base font-bold tabular-nums ${st.textCls}">${fmtSignedEur(r.diff)}</span>
+                </div>
+                <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)] tabular-nums">
+                  <span>Rate: <strong class="text-[var(--foreground)]">${fmtEur(r.eff.rate)}</strong></span>
+                  <span>${isCustom ? 'Frei editierbar' : `All-in ${fmtEur(r.total)}`}</span>
+                </div>
+                <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)] tabular-nums">
+                  <span>${r.car.vkClass}</span>
+                  <span>${isCustom ? `${r.eff.cons.toFixed(1)} kWh` : `Winter ~${r.winterRangeAdj} km`}</span>
+                </div>
+                ${r.car.liveStatus ? `<div class="text-xs text-[var(--muted-foreground)] truncate pt-1 border-t border-[var(--card-border)]" title="${r.car.liveStatus}">${r.car.liveStatus}</div>` : ''}
+                ${isEffectiveMobile() && isSel ? `<div class="flex gap-1.5 pt-1"><button type="button" data-jump="compare" class="jump-btn flex-1 px-2 py-1.5 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">Kosten-Detail →</button><button type="button" data-jump="deals" class="jump-btn flex-1 px-2 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--link)] cursor-pointer">Live-Deals →</button></div>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('.car-card').forEach(card => {
+          card.addEventListener('click', (e) => {
+            if (e.target && e.target.closest('.jump-btn')) return;
+            state.selectedId = card.dataset.car;
+            render();
+          });
+        });
+        grid.querySelectorAll('.jump-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            mobileTab = btn.dataset.jump;
+            applyViewLayout();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        });
+
+        // Detail Header
+        document.getElementById('detailTermLabel').textContent = `${state.term} Monate`;
+        document.getElementById('detailKmLabel').textContent = `Vertrag ${(state.contractKm / 1000).toLocaleString('de-DE')} tkm / Real ${fmtKm(state.realKm)}/J.`;
+        document.getElementById('detailTitle').textContent = `Kia Ceed JD vs. ${selected.eff.name}`;
+        document.getElementById('tblEvHeader').textContent = selected.eff.name.split(' ').slice(0, 2).join(' ');
+        document.getElementById('barEvName').textContent = `${selected.eff.name} (vor Gutschriften)`;
+        document.getElementById('barKiaLabel').textContent = fmtEur(kia.total, 2) + '/Mon.';
+        document.getElementById('barEvLabel').textContent = fmtEur(selected.total, 2) + '/Mon.';
+        document.getElementById('tblTotalTermLabel').textContent = `${state.term} Mon.`;
+
+        const pill = document.getElementById('detailStatusPill');
+        pill.textContent = `${status.short} (${status.label})`;
+        pill.className = `px-2.5 py-1 text-xs font-semibold rounded-full bg-[var(--secondary)] shrink-0 ${status.textCls}`;
+
+        // Stacked Bars
+        const evGross = selected.eff.rate + selected.transferMon + selected.elec + selected.ins + selected.maint + selected.tires + selected.returnBuf + selected.mehrKmFee;
+        const maxBar = Math.max(kia.total, evGross, 100);
+
+        renderStackedBar('barKiaContainer', [
+          { label: 'Benzin E5', value: kia.fuel, color: 'var(--chart-2)' },
+          { label: 'Versicherung', value: kia.ins, color: 'var(--chart-3)' },
+          { label: 'Wartung + Reifen', value: kia.maint + kia.tires, color: 'var(--chart-4)' },
+          { label: 'Steuer + Risiko', value: kia.tax + kia.risk, color: 'var(--chart-5)' }
+        ], maxBar);
+
+        renderStackedBar('barEvContainer', [
+          { label: 'Leasing + Überführung', value: selected.eff.rate + selected.transferMon, color: 'var(--chart-1)' },
+          { label: 'Strom inkl. Abo', value: selected.elec, color: 'var(--chart-2)' },
+          { label: 'Vollkasko + GAP', value: selected.ins, color: 'var(--chart-3)' },
+          { label: 'Wartung + Reifen', value: selected.maint + selected.tires, color: 'var(--chart-4)' },
+          { label: 'Rückgabepuffer / Mehr-km', value: selected.returnBuf + selected.mehrKmFee, color: 'var(--chart-5)' }
+        ], maxBar);
+
+        const offsets = Math.abs(selected.thg + selected.bafaMon + selected.adacSave);
+        document.getElementById('barOffsetHint').innerHTML = offsets > 0.1
+          ? `<span>Brutto: ${fmtEur(evGross, 2)}</span><span class="text-[var(--success)] font-medium">Gutschriften: −${fmtEur(offsets, 2)}/Mon.</span>`
+          : `<span>Keine Abzüge aktiv</span><span>0 € Kfz-Steuer bis 2035</span>`;
+
+        // Table rows & Mobile Cards
+        const rows = [
+          { label: `Leasingrate (${(state.contractKm / 1000).toLocaleString('de-DE')} tkm, 0 € Anz.)`, kia: 0, ev: selected.eff.rate },
+          { label: `Überführung & Zul. (÷ ${state.term}M)`, kia: 0, ev: selected.transferMon },
+          { label: 'Benzin / Strom (inkl. Abo)', kia: kia.fuel, ev: selected.elec },
+          { label: `Versicherung (${selected.car.vkClass})`, kia: kia.ins, ev: selected.ins },
+          { label: 'Kfz-Steuer', kia: kia.tax, ev: 0 },
+          { label: 'Wartung & HU/AU', kia: kia.maint, ev: selected.maint },
+          { label: `Allwetterreifen (${selected.car.tiresSize})`, kia: kia.tires, ev: selected.tires },
+          { label: 'Risiko / Rückgabepuffer', kia: kia.risk, ev: selected.returnBuf },
+          { label: 'THG-Quote 2027', kia: 0, ev: selected.thg }
+        ];
+        if (selected.mehrKmFee > 0.01) rows.push({ label: 'Mehrkilometer (~10 ct/km)', kia: 0, ev: selected.mehrKmFee });
+        if (state.bafa > 0) rows.push({ label: `BAFA-Förderung (${fmtEur(state.bafa)} ÷ ${state.term}M)`, kia: 0, ev: selected.bafaMon });
+        if (state.saveAdac) rows.push({ label: 'ADAC eingespart', kia: 0, ev: selected.adacSave });
+
+        document.getElementById('detailTableBody').innerHTML = rows.map(row => {
+          const d = row.ev - row.kia;
+          const dCls = d < -0.5 ? 'text-[var(--success)] font-medium' : (d > 0.5 ? 'text-[var(--foreground)]' : 'text-[var(--muted-foreground)]');
+          return `
+            <tr>
+              <td class="py-2 pr-2 text-[var(--foreground)]">${row.label}</td>
+              <td class="py-2 px-2 text-right text-[var(--muted-foreground)]">${row.kia === 0 ? '—' : fmtEur(row.kia, 2)}</td>
+              <td class="py-2 px-2 text-right text-[var(--foreground)]">${Math.abs(row.ev) < 0.005 ? '0,00 €' : fmtEur(row.ev, 2)}</td>
+              <td class="py-2 pl-2 text-right ${dCls}">${Math.abs(d) < 0.005 ? '0,00 €' : fmtSignedEur(d, 2)}</td>
+            </tr>
+          `;
+        }).join('');
+
+        document.getElementById('detailMobileBody').innerHTML = rows.map(row => {
+          const d = row.ev - row.kia;
+          const dCls = d < -0.5 ? 'text-[var(--success)]' : (d > 0.5 ? 'text-[var(--foreground)]' : 'text-[var(--muted-foreground)]');
+          return `
+            <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg bg-[var(--secondary)] text-xs tabular-nums">
+              <div class="min-w-0">
+                <div class="font-medium text-[var(--foreground)] truncate">${row.label}</div>
+                <div class="text-[var(--muted-foreground)]">Kia ${row.kia === 0 ? '—' : fmtEur(row.kia)} · E-SUV ${fmtEur(row.ev)}</div>
+              </div>
+              <div class="font-semibold shrink-0 ${dCls}">${Math.abs(d) < 0.005 ? '0 €' : fmtSignedEur(d)}</div>
+            </div>
+          `;
+        }).join('');
+
+        document.getElementById('tblKiaSum').textContent = fmtEur(kia.total, 2);
+        document.getElementById('tblEvSum').textContent = fmtEur(selected.total, 2);
+        const tblDiff = document.getElementById('tblDiffSum');
+        tblDiff.textContent = fmtSignedEur(selected.diff, 2);
+        tblDiff.className = `py-2.5 pl-2 text-right ${status.textCls}`;
+
+        document.getElementById('tblKiaTerm').textContent = fmtEur(kia.total * state.term);
+        document.getElementById('tblEvTerm').textContent = fmtEur(selected.total * state.term);
+        const tblDiffTerm = document.getElementById('tblDiffTerm');
+        tblDiffTerm.textContent = fmtSignedEur(selected.diff * state.term);
+        tblDiffTerm.className = `pt-1 pl-2 text-right font-semibold ${status.textCls}`;
+
+        const mDiffSum = document.getElementById('mTblDiffSum');
+        mDiffSum.textContent = fmtSignedEur(selected.diff, 2);
+        mDiffSum.className = status.textCls;
+        document.getElementById('mTblKiaEv').textContent = `Kia ${fmtEur(kia.total)} · E-SUV ${fmtEur(selected.total)}`;
+        document.getElementById('mTblTermDiff').textContent = `${state.term}M: ${fmtSignedEur(selected.diff * state.term)}`;
+
+        syncCarEditor(selected.car, selected);
+
+        document.getElementById('specOrigin').textContent = selected.car.origin;
+        document.getElementById('specWltp').textContent = `${selected.car.wltp} km · ${fmtEur(selected.car.blp)}`;
+        document.getElementById('specRealRange').textContent = `${selected.summerRangeAdj} / ${selected.winterRangeAdj} km`;
+        document.getElementById('specChargeDays').textContent = `alle ~${selected.daysBetweenCharges.toFixed(1).replace('.', ',')} Arbeitstage`;
+        document.getElementById('specVkService').textContent = `${selected.car.vkClass} · ${selected.car.serviceInterval}`;
+        document.getElementById('specNote').textContent = selected.car.note;
+        document.getElementById('specLiveStatus').textContent = selected.car.liveStatus || '';
+
+        const dealsWrap = document.getElementById('specAnalyzedDealsWrap');
+        const dealsEl = document.getElementById('specAnalyzedDeals');
+        if (Array.isArray(selected.car.analyzedDeals) && selected.car.analyzedDeals.length > 0) {
+          dealsWrap.classList.remove('hidden');
+          dealsEl.innerHTML = renderAnalyzedDeals(selected.car.analyzedDeals);
+        } else {
+          dealsWrap.classList.add('hidden');
+          dealsEl.innerHTML = '';
+        }
+        document.getElementById('specLinks').innerHTML = renderPortalLinks(selected.car.portalLinks);
+
+        const bafaWarn = document.getElementById('bafaCarWarning');
+        if (state.bafa > 0 && selected.car.isTageszulassung) {
+          bafaWarn.textContent = 'Hinweis: Tageszulassung – für die E-Auto-Förderung 2026/2027 ist ein fabrikneuer Wagen nötig!';
+          bafaWarn.classList.remove('hidden');
+        } else {
+          bafaWarn.classList.add('hidden');
+        }
+      }
+
+      // ---------- Live Refresh (Relative API on Netlify/Server, 127.0.0.1 fallback on file://) ----------
+      const API_BASE = window.location.protocol.startsWith('http') ? '' : 'http://127.0.0.1:8788';
+      let isRefreshing = false;
+
+      function updateMetaBadge() {
+        const badge = document.getElementById('liveTimestampBadge');
+        if (!badge) return;
+        const ts = liveMeta && liveMeta.lastUpdated ? liveMeta.lastUpdated : '30.12.2026';
+        const okTxt = liveMeta && liveMeta.sourcesOk ? ` · ${liveMeta.sourcesOk}/${liveMeta.sourcesChecked || liveMeta.sourcesOk} live` : '';
+        badge.textContent = `Stand: ${ts}${okTxt}`;
+      }
+
+      function showBanner(htmlContent, { showFallback = false, tone = 'neutral' } = {}) {
+        const banner = document.getElementById('liveRefreshBanner');
+        const msg = document.getElementById('liveRefreshMsg');
+        const link = document.getElementById('liveRefreshFallbackLink');
+        msg.innerHTML = htmlContent;
+        banner.classList.remove('hidden', 'border-[var(--border)]', 'border-[var(--success)]', 'border-[var(--warning)]', 'border-[var(--error)]');
+        if (tone === 'ok') banner.classList.add('border-[var(--success)]');
+        else if (tone === 'warn') banner.classList.add('border-[var(--warning)]');
+        else if (tone === 'err') banner.classList.add('border-[var(--error)]');
+        else banner.classList.add('border-[var(--border)]');
+        if (showFallback) link.classList.remove('hidden');
+        else link.classList.add('hidden');
+      }
+
+      async function runLiveRefresh() {
+        if (isRefreshing) return;
+        isRefreshing = true;
+        const btn = document.getElementById('btnLiveRefresh');
+        const icon = document.getElementById('iconRefresh');
+        const lbl = document.getElementById('lblLiveRefresh');
+        btn.disabled = true;
+        btn.classList.add('opacity-75');
+        icon.classList.add('animate-spin');
+        lbl.textContent = 'Suche …';
+        showBanner('<strong>Live-Abfrage läuft …</strong> Prüfe LeasingMarkt, Autohaus Starke, Hahn Gruppe, Dello, Carwow &amp; MeinAuto.', { tone: 'neutral' });
+
+        try {
+          const res = await fetch(`${API_BASE}/api/refresh`, { method: 'POST' });
+          const data = await res.json();
+          if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+          if (Array.isArray(data.cars) && data.cars.length > 0) {
+            carsData = data.cars;
+            liveMeta = data.meta || {};
+            try { localStorage.setItem(STORAGE_DEALS_KEY, JSON.stringify({ meta: liveMeta, cars: carsData })); } catch (_) {}
+          }
+          updateMetaBadge();
+          render();
+
+          const chg = Array.isArray(liveMeta.changes) ? liveMeta.changes : [];
+          const chgHtml = chg.length > 0
+            ? `<div class="text-[var(--muted-foreground)]">Änderungen: ${chg.join(' · ')}</div>`
+            : `<div class="text-[var(--muted-foreground)]">Alle verlinkten Angebote sind erreichbar &amp; aktuell.</div>`;
+          showBanner(
+            `<div class="font-semibold text-[var(--success)]">✓ Aktualisiert (${liveMeta.lastUpdated}) — ${liveMeta.sourcesOk}/${liveMeta.sourcesChecked} Quellen · ${liveMeta.dealsAlive}/${liveMeta.dealsChecked} Inserate live${liveMeta.totalOnlineLm ? ` · ${liveMeta.totalOnlineLm} Deals auf LeasingMarkt` : ''}</div>${chgHtml}`,
+            { tone: 'ok' }
+          );
+        } catch (_) {
+          const isFile = window.location.protocol === 'file:';
+          showBanner(
+            isFile
+              ? `<div class="font-semibold text-[var(--warning)]">Lokaler Live-Server aus der Vorschau nicht direkt erreichbar.</div><div class="text-[var(--muted-foreground)]">Klicke rechts, um die Suche im Browser auf 127.0.0.1:8788 zu starten.</div>`
+              : `<div class="font-semibold text-[var(--warning)]">Live-Abfrage aktuell nicht verfügbar.</div><div class="text-[var(--muted-foreground)]">Es werden weiterhin die zuletzt geprüften Angebote angezeigt. Bitte in Kürze erneut versuchen.</div>`,
+            { showFallback: isFile, tone: 'warn' }
+          );
+        } finally {
+          isRefreshing = false;
+          btn.disabled = false;
+          btn.classList.remove('opacity-75');
+          icon.classList.remove('animate-spin');
+          lbl.textContent = 'Live-Angebote aktualisieren';
+        }
+      }
+
+      // ---------- Events ----------
+      function bindRange(id, key, parseFn = parseFloat) {
+        document.getElementById(id).addEventListener('input', (e) => {
+          state[key] = num(parseFn(e.target.value), state[key]);
+          if (key === 'kwhPrice' || key === 'chargeFee') state.chargeProfile = 'manual';
+          render();
+        });
+      }
+
+      bindRange('inRealKm', 'realKm', v => parseInt(v, 10));
+      bindRange('inFuelPrice', 'fuelPrice');
+      bindRange('inKiaCons', 'kiaCons');
+      bindRange('inKiaIns', 'kiaIns');
+      bindRange('inKiaTax', 'kiaTax');
+      bindRange('inKiaMaint', 'kiaMaint');
+      bindRange('inKiaTires', 'kiaTires');
+      bindRange('inKiaRisk', 'kiaRisk', v => parseInt(v, 10));
+      bindRange('inBudget', 'budget', v => parseInt(v, 10));
+      bindRange('inKwhPrice', 'kwhPrice');
+      bindRange('inChargeFee', 'chargeFee');
+      bindRange('inThg', 'thg', v => parseInt(v, 10));
+      bindRange('inReturnBuf', 'returnBuf', v => parseInt(v, 10));
+
+      document.getElementById('inSaveAdac').addEventListener('change', (e) => { state.saveAdac = Boolean(e.target.checked); render(); });
+      document.getElementById('inSort').addEventListener('change', (e) => { state.sort = e.target.value; render(); });
+
+      document.querySelectorAll('.contractkm-btn').forEach(btn => btn.addEventListener('click', () => { state.contractKm = num(btn.dataset.contractkm, 20000); render(); }));
+      document.querySelectorAll('.realkm-preset').forEach(btn => btn.addEventListener('click', () => { state.realKm = num(btn.dataset.realkm, 19660); document.getElementById('inRealKm').value = state.realKm; render(); }));
+      document.querySelectorAll('.fuel-preset').forEach(btn => btn.addEventListener('click', () => { state.fuelPrice = num(btn.dataset.fuel, 2.10); document.getElementById('inFuelPrice').value = state.fuelPrice.toFixed(2); render(); }));
+      document.querySelectorAll('.risk-preset').forEach(btn => btn.addEventListener('click', () => { state.kiaRisk = num(btn.dataset.risk, 0); document.getElementById('inKiaRisk').value = state.kiaRisk; render(); }));
+      document.querySelectorAll('.term-btn').forEach(btn => btn.addEventListener('click', () => { state.term = num(btn.dataset.term, 48); render(); }));
+      document.querySelectorAll('.charge-btn').forEach(btn => btn.addEventListener('click', () => {
+        const p = CHARGE_PROFILES[btn.dataset.charge];
+        if (!p) return;
+        state.chargeProfile = btn.dataset.charge;
+        state.kwhPrice = p.price;
+        state.chargeFee = p.fee;
+        document.getElementById('inKwhPrice').value = p.price.toFixed(2);
+        document.getElementById('inChargeFee').value = p.fee.toFixed(2);
+        render();
+      }));
+      document.querySelectorAll('.style-btn').forEach(btn => btn.addEventListener('click', () => { state.styleFactor = num(btn.dataset.style, 1.0); render(); }));
+      document.querySelectorAll('.bafa-btn').forEach(btn => btn.addEventListener('click', () => { state.bafa = num(btn.dataset.bafa, 0); render(); }));
+
+      document.querySelectorAll('.view-btn').forEach(btn => btn.addEventListener('click', () => {
+        viewMode = btn.dataset.view;
+        try { localStorage.setItem(STORAGE_VIEW_KEY, viewMode); } catch (_) {}
+        applyViewLayout();
+        render();
+      }));
+
+      document.querySelectorAll('.mtab-btn').forEach(btn => btn.addEventListener('click', () => {
+        mobileTab = btn.dataset.mtab;
+        applyViewLayout();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }));
+
+      document.getElementById('btnMobileShowAll').addEventListener('click', () => {
+        mobileTab = mobileTab === 'all' ? 'models' : 'all';
+        applyViewLayout();
+      });
+
+      document.getElementById('btnThemeToggle').addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        try { localStorage.setItem(STORAGE_THEME_KEY, isDark ? 'dark' : 'light'); } catch (_) {}
+        updateThemeIcon();
+      });
+
+      function setOverride(field, value, isText = false) {
+        const id = state.selectedId;
+        if (!state.overrides[id]) state.overrides[id] = {};
+        if (isText) state.overrides[id][field] = value;
+        else {
+          const parsed = parseFloat(value);
+          if (Number.isFinite(parsed)) state.overrides[id][field] = parsed;
+        }
+        render();
+      }
+      document.getElementById('edName').addEventListener('input', e => setOverride('name', e.target.value, true));
+      document.getElementById('edRate').addEventListener('input', e => setOverride('rate', e.target.value));
+      document.getElementById('edTransfer').addEventListener('input', e => setOverride('transfer', e.target.value));
+      document.getElementById('edIns').addEventListener('input', e => setOverride('ins', e.target.value));
+      document.getElementById('edCons').addEventListener('input', e => setOverride('cons', e.target.value));
+      document.getElementById('edMaint').addEventListener('input', e => setOverride('maint', e.target.value));
+      document.getElementById('edTires').addEventListener('input', e => setOverride('tires', e.target.value));
+
+      document.getElementById('btnResetSelectedCar').addEventListener('click', () => { delete state.overrides[state.selectedId]; render(); });
+      document.getElementById('btnResetAll').addEventListener('click', () => { state = defaultState(); syncInputsFromState(); render(); });
+      document.getElementById('btnLiveRefresh').addEventListener('click', runLiveRefresh);
+      document.getElementById('btnCloseBanner').addEventListener('click', () => document.getElementById('liveRefreshBanner').classList.add('hidden'));
+
+      window.addEventListener('resize', () => { applyViewLayout(); render(); });
+
+      // Init
+      updateThemeIcon();
+      updateMetaBadge();
+      applyViewLayout();
+      syncInputsFromState();
+      render();
+
+      if (window.location.search.includes('autorun=1')) {
+        try { window.history.replaceState({}, '', window.location.pathname); } catch (_) {}
+        runLiveRefresh();
+      } else {
+        fetch(`${API_BASE}/api/deals`)
+          .then(r => (r.ok ? r.json() : null))
+          .then(data => {
+            if (data && data.ok && Array.isArray(data.cars) && data.cars.length > 0) {
+              carsData = data.cars;
+              liveMeta = data.meta || liveMeta;
+              try { localStorage.setItem(STORAGE_DEALS_KEY, JSON.stringify({ meta: liveMeta, cars: carsData })); } catch (_) {}
+              updateMetaBadge();
+              render();
+            }
+          })
+          .catch(() => {});
+      }
+    })();
+  </script>
+</body>
+</html>
